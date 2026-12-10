@@ -172,7 +172,7 @@ O.map(([st,list])=>`<div><h3>${st}</h3>${[...list].sort((a,b)=>a[0].localeCompar
 }</div></div>`;
 const offices=`<div class="disc"><div class="dlabel">Local NWS discussions</div><button type="button" data-v="map" aria-pressed="false">Map</button><button type="button" data-v="list" aria-pressed="false">List</button></div>`;
 
-document.getElementById("main").innerHTML=S.map((s,i)=>`<section id="${s.id}"><div><h2>${s.n}</h2><p class="why">${s.why}</p>${i===0?offices:""}</div>${s.F?figs(s.F):""}${s.L.length?`<ul>${
+document.getElementById("main").innerHTML=S.map((s,i)=>`<section id="${s.id}"><div><h2>${s.n}</h2>${i===0?offices:""}</div>${s.F?figs(s.F):""}${s.L.length?`<ul>${
 s.L.map(([n,d,u,tag,u2,tag2])=>u2?`<li><span class="name">${n}</span><a class="pair" ${A(u)}>${tag}</a><a class="pair" ${A(u2)}>${tag2}</a><p>${d}</p></li>`:`<li><a ${A(u)}>${n}</a><span class="src">${tag}</span><p>${d}</p></li>`).join("")}</ul>`:""}${i===0?officeList:""}</section>`).join("");
 for(const b of document.querySelectorAll(".disc button"))b.addEventListener("click",()=>{
   const on=b.getAttribute("aria-pressed")!=="true";
