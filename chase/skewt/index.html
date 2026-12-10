@@ -274,7 +274,7 @@ function askPanel(q, choices, hint) {
   return `<div>
     <p class="q">${q}</p>
     <div class="choices" role="group" aria-label="Your call">${choices.map(([v, l]) => `<button class="choice" data-v="${v}" aria-pressed="false">${l}</button>`).join("")}</div>
-    <label for="why">Why? One line, in your own words.</label>
+    <label for="why">Why? Optional, one line for your log.</label>
     <textarea id="why" maxlength="400" placeholder="What in the sounding made the call"></textarea>
     <div class="row"><button class="solid" id="check" disabled>Check</button><span class="hint">${hint || ""}</span></div>
     <div id="reveal"></div>
@@ -284,7 +284,7 @@ function askPanel(q, choices, hint) {
 function wireAsk(onCheck) {
   let pickV = null;
   const btn = $("#check"), why = $("#why");
-  const upd = () => { btn.disabled = !(pickV && why.value.trim().length >= 3); };
+  const upd = () => { btn.disabled = !pickV; };
   drillEl.querySelectorAll(".choice").forEach(b => b.addEventListener("click", () => {
     if (btn.dataset.done) return;
     drillEl.querySelectorAll(".choice").forEach(x => x.setAttribute("aria-pressed", "false"));
