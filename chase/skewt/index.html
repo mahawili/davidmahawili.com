@@ -45,6 +45,9 @@ nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2em 2em; m
 button { font: inherit; color: var(--ink); cursor: pointer; }
 .link { background: none; border: 0; padding: 8px 0; min-height: 40px; }
 nav .link[aria-current="true"] { text-decoration-thickness: 2px; }
+.mixline { margin: 2px 0 0; color: var(--mute); font-size: 0.95rem; }
+.mixline .link { color: var(--mute); padding: 4px 0; min-height: 36px; text-decoration-color: transparent; }
+.mixline .link[aria-pressed="true"] { color: var(--ink); text-decoration-color: currentColor; }
 
 main { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 .drill { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 1fr); gap: 20px 44px; padding: 24px 0 30px; }
@@ -102,13 +105,14 @@ footer p { margin: 4px auto; max-width: 52em; }
 <body>
 <header>
   <h1>Skew-T drill</h1>
-  <p class="lede">Real Plains soundings from spring 2023. Read the sounding, make the call, then see what happened.</p>
+  <p class="lede">Real Plains soundings from spring 2023. Read the sounding, make the call, then see what happened. New to skew-Ts? Start with the <a href="primer.html">primer</a>.</p>
   <nav id="nav" aria-label="Drills">
     <button class="link" data-mode="ttn">Tornado, hail or nothing</button>
     <button class="link" data-mode="cap">Cap breaks?</button>
     <button class="link" data-mode="two">Which of two</button>
     <button class="link" data-mode="log">Log</button>
   </nav>
+  <p class="mixline">Case mix: <button class="link" data-mix="storm">More storm days</button> · <button class="link" data-mix="real">Real-world odds</button></p>
 </header>
 <main>
   <section class="drill" id="drill" aria-live="polite">
@@ -120,6 +124,7 @@ footer p { margin: 4px auto; max-width: 52em; }
   <p>Soundings, storm reports and SPC outlooks from the <a href="https://mesonet.agron.iastate.edu/">Iowa Environmental Mesonet</a> and <a href="https://www.spc.noaa.gov/climo/reports/">SPC</a>. Your log stays in this browser.</p>
   <p><a href="/chase/">Chase</a> · <a href="/">David Mahawili</a></p>
 </footer>
+<script src="chart.js"></script>
 <script>
 "use strict";
 {
@@ -148,156 +153,7 @@ function load(h) {
   return cache[f];
 }
 
-/* ---------- thermodynamics (for background lines and the parcel trace) ---------- */
-const Rd = 287.04, Cp = 1005.7, Lv = 2.501e6, EPS = 0.622, K = 273.15;
-const es = Tc => 6.112 * Math.exp(17.67 * Tc / (Tc + 243.5));            // hPa
-const rs = (Tc, p) => EPS * es(Tc) / (p - es(Tc));                       // kg/kg
-function moistStep(Tc, p, dp) {                                            // RK2 along a moist adiabat
-  const f = (Tc, p) => {
-    const T = Tc + K, r = rs(Tc, p);
-    return (Rd * T + Lv * r) / (Cp + (Lv * Lv * r * EPS) / (Rd * T * T)) / p;
-  };
-  const k1 = f(Tc, p), k2 = f(Tc + k1 * dp / 2, p + dp / 2);
-  return Tc + k2 * dp;
-}
-function moistLine(Tc, p0, pTop) {
-  const pts = [[p0, Tc]];
-  for (let p = p0; p > pTop; ) { const dp = -5; Tc = moistStep(Tc, p, dp); p += dp; pts.push([p, Tc]); }
-  return pts;
-}
-function parcelTrace(p0, T0, Td0) {
-  const T = T0 + K, Td = Td0 + K;
-  const Tl = 1 / (1 / (Td - 56) + Math.log(T / Td) / 800) + 56;         // Bolton LCL temperature
-  const pl = p0 * Math.pow(Tl / T, Cp / Rd);
-  const pts = [];
-  for (let p = p0; p > pl; p -= 5) pts.push([p, T * Math.pow(p / p0, Rd / Cp) - K]);
-  pts.push([pl, Tl - K]);
-  return { lcl: pl, pts: pts.concat(moistLine(Tl - K, pl, 100).slice(1)) };
-}
-
-/* ---------- skew-T drawing ---------- */
-const SK = { w: 600, h: 620, l: 44, r: 48, t: 10, b: 30, pTop: 100, pBot: 1050, tMin: -40, tMax: 50, skew: 35 };
-SK.pw = SK.w - SK.l - SK.r; SK.ph = SK.h - SK.t - SK.b;
-const sy = p => SK.t + SK.ph * Math.log(p / SK.pTop) / Math.log(SK.pBot / SK.pTop);
-const sx = (Tc, p) => SK.l + SK.pw * ((Tc + SK.skew * Math.log(1000 / p)) - SK.tMin) / (SK.tMax - SK.tMin);
-const path = pts => pts.map(([p, T], i) => `${i ? "L" : "M"}${sx(T, p).toFixed(1)},${sy(p).toFixed(1)}`).join("");
-
-function barb(x, y, dir, spd) {
-  // wind barb pointing into the wind direction, staff length 22
-  const a = (dir) * Math.PI / 180, L = 22;
-  const ux = Math.sin(a), uy = -Math.cos(a);              // toward where wind comes from (screen y down)
-  const x2 = x + ux * L, y2 = y + uy * L;
-  let s = `<line x1="${x}" y1="${y}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
-  if (spd < 3) return `<circle cx="${x}" cy="${y}" r="3" fill="none"/>`;
-  let v = Math.round(spd / 5) * 5, pos = 0;
-  const px = -uy, py = ux;                                 // perpendicular (barbs on the clockwise side)
-  const at = d => [x2 - ux * d, y2 - uy * d];
-  while (v >= 50) { const [ax, ay] = at(pos), [bx, by] = at(pos + 6);
-    s += `<polygon points="${ax.toFixed(1)},${ay.toFixed(1)} ${(ax + px * 10).toFixed(1)},${(ay + py * 10).toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}" fill="currentColor"/>`; v -= 50; pos += 8; }
-  while (v >= 10) { const [ax, ay] = at(pos); s += `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${(ax + px * 10 - ux * 3).toFixed(1)}" y2="${(ay + py * 10 - uy * 3).toFixed(1)}"/>`; v -= 10; pos += 4; }
-  if (v >= 5) { if (pos === 0) pos = 4; const [ax, ay] = at(pos); s += `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${(ax + px * 5 - ux * 1.5).toFixed(1)}" y2="${(ay + py * 5 - uy * 1.5).toFixed(1)}"/>`; }
-  return s;
-}
-
-let BG = null;
-function background() {
-  if (BG) return BG;
-  let g = `<g fill="none" stroke-width="1">`;
-  const clipId = "skclip";
-  // isobars
-  for (const p of [1000, 925, 850, 700, 500, 400, 300, 250, 200, 150, 100]) {
-    g += `<line x1="${SK.l}" x2="${SK.l + SK.pw}" y1="${sy(p)}" y2="${sy(p)}" stroke="#b8bbbf"/>`;
-    g += `<text x="${SK.l - 6}" y="${sy(p) + 4}" text-anchor="end" fill="#5d6168" stroke="none" font-size="11">${p}</text>`;
-  }
-  g += `<g clip-path="url(#${clipId})">`;
-  // isotherms
-  for (let T = -100; T <= 50; T += 10)
-    g += `<path d="${path([[SK.pBot, T], [SK.pTop, T]])}" stroke="${T === 0 ? "#8d9096" : "#c4c6c9"}"/>`;
-  // dry adiabats
-  for (let th = 250; th <= 450; th += 10) {
-    const pts = []; for (let p = SK.pBot; p >= SK.pTop; p -= 10) pts.push([p, th * Math.pow(p / 1000, Rd / Cp) - K]);
-    g += `<path d="${path(pts)}" stroke="#d2c8b8"/>`;
-  }
-  // moist adiabats
-  for (let T = -8; T <= 36; T += 4) g += `<path d="${path(moistLine(T, 1000, 200))}" stroke="#c5d0c4" stroke-dasharray="5 3"/>`;
-  // mixing ratio lines (g/kg)
-  for (const w of [2, 4, 8, 12, 16, 20]) {
-    const pts = []; for (let p = SK.pBot; p >= 600; p -= 25) {
-      const e = (w / 1000) * p / (EPS + w / 1000); const Tc = 243.5 * Math.log(e / 6.112) / (17.67 - Math.log(e / 6.112));
-      pts.push([p, Tc]); }
-    g += `<path d="${path(pts)}" stroke="#bcc6ce" stroke-dasharray="2 3"/>`;
-  }
-  g += `</g>`;
-  for (let T = -30; T <= 40; T += 10) {
-    const x = sx(T, SK.pBot); if (x > SK.l && x < SK.l + SK.pw)
-      g += `<text x="${x}" y="${SK.t + SK.ph + 16}" text-anchor="middle" fill="#5d6168" stroke="none" font-size="11">${T}°</text>`;
-  }
-  g += `</g>`;
-  BG = { g, clipId };
-  return BG;
-}
-
-function skewT(c, opts = {}) {
-  const bg = background();
-  const lv = c.lev;
-  const tPts = lv.filter(l => l[2] != null).map(l => [l[0], l[2]]);
-  const dPts = lv.filter(l => l[3] != null).map(l => [l[0], l[3]]);
-  let extra = "";
-  if (opts.parcel) {
-    const [p0, T0, Td0] = c.ix.parcel;
-    const pc = parcelTrace(p0, T0, Td0);
-    extra += `<path d="${path(pc.pts)}" fill="none" stroke="#5d6168" stroke-width="1.5" stroke-dasharray="6 4"/>`;
-    extra += `<line x1="${sx(pc.pts.find(q => q[0] <= pc.lcl)?.[1] ?? T0, pc.lcl) - 8}" x2="${sx(pc.pts.find(q => q[0] <= pc.lcl)?.[1] ?? T0, pc.lcl) + 8}" y1="${sy(pc.lcl)}" y2="${sy(pc.lcl)}" stroke="#1e2022" stroke-width="1.5"/>`;
-    extra += `<text x="${sx(pc.pts.find(q => q[0] <= pc.lcl)?.[1] ?? T0, pc.lcl) + 12}" y="${sy(pc.lcl) + 4}" font-size="11" fill="#1e2022">LCL</text>`;
-  }
-  // height markers (km above ground) on the right of the plot
-  let hk = "";
-  for (const km of [1, 3, 6, 9, 12]) {
-    const zt = c.zs + km * 1000; let p = null;
-    for (let i = 1; i < lv.length; i++) if (lv[i - 1][1] <= zt && lv[i][1] >= zt) {
-      const f = (zt - lv[i - 1][1]) / (lv[i][1] - lv[i - 1][1]); p = Math.exp(Math.log(lv[i - 1][0]) + f * (Math.log(lv[i][0]) - Math.log(lv[i - 1][0]))); break; }
-    if (p) hk += `<text x="${SK.l + 4}" y="${sy(p) + 4}" font-size="10" fill="#5d6168">${km} km</text>`;
-  }
-  // wind barbs every ~30 hPa
-  let wb = "", lastY = 1e9;
-  for (const l of lv) if (l[4] != null && l[5] != null && l[0] >= SK.pTop && lastY - sy(l[0]) >= 20) {
-    wb += barb(SK.l + SK.pw + 26, sy(l[0]), l[4], l[5]); lastY = sy(l[0]); }
-  const sfc = lv[0][0];
-  return `<svg class="skewt" viewBox="0 0 ${SK.w} ${SK.h}" role="img" aria-label="Skew-T log-P diagram">
-    <defs><clipPath id="${bg.clipId}"><rect x="${SK.l}" y="${SK.t}" width="${SK.pw}" height="${SK.ph}"/></clipPath></defs>
-    ${bg.g}
-    <rect x="${SK.l}" y="${sy(sfc)}" width="${SK.pw}" height="${Math.max(0, SK.t + SK.ph - sy(sfc))}" fill="#d9d9d6"/>
-    <g clip-path="url(#${bg.clipId})">
-      ${extra}
-      <path d="${path(dPts)}" fill="none" stroke="#1e2022" stroke-width="2.2" stroke-dasharray="1 0" opacity=".55"/>
-      <path d="${path(tPts)}" fill="none" stroke="#1e2022" stroke-width="2.6"/>
-    </g>
-    ${hk}
-    <rect x="${SK.l}" y="${SK.t}" width="${SK.pw}" height="${SK.ph}" fill="none" stroke="#a9adb3"/>
-    <g stroke="#1e2022" stroke-width="1.3" color="#1e2022">${wb}</g>
-  </svg>`;
-}
-
-function hodograph(c, opts = {}) {
-  const lv = c.lev.filter(l => l[4] != null && l[5] != null && l[1] - c.zs <= 10000);
-  const top = Math.max(40, ...lv.map(l => l[5]), ...(c.ix.rm ? [Math.hypot(...c.ix.rm)] : []));
-  const S = 260, mid = S / 2, R = 120, max = Math.ceil(top / 20) * 20;   // knots at the outer ring
-  const uv = l => { const a = l[4] * Math.PI / 180; return [-l[5] * Math.sin(a), -l[5] * Math.cos(a)]; };
-  const xy = ([u, v]) => [mid + u / max * R, mid - v / max * R];
-  let g = "";
-  for (let k = 20; k <= max; k += 20) g += `<circle cx="${mid}" cy="${mid}" r="${k / max * R}" fill="none" stroke="#c4c6c9"/><text x="${mid + 3}" y="${mid - k / max * R + 11}" font-size="9" fill="#5d6168">${k}</text>`;
-  g += `<line x1="${mid - R}" x2="${mid + R}" y1="${mid}" y2="${mid}" stroke="#c4c6c9"/><line y1="${mid - R}" y2="${mid + R}" x1="${mid}" x2="${mid}" stroke="#c4c6c9"/>`;
-  const line = pts => pts.map((l, i) => { const [x, y] = xy(uv(l)); return `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`; }).join("");
-  const low = lv.filter(l => l[1] - c.zs <= 3000);
-  let marks = "";
-  for (const km of [1, 3, 6, 9]) {
-    const l = lv.reduce((b, l) => Math.abs(l[1] - c.zs - km * 1000) < Math.abs(b[1] - c.zs - km * 1000) ? l : b, lv[0]);
-    if (Math.abs(l[1] - c.zs - km * 1000) < 600) { const [x, y] = xy(uv(l)); marks += `<circle cx="${x}" cy="${y}" r="2.5" fill="#1e2022"/><text x="${x + 4}" y="${y - 4}" font-size="10" fill="#1e2022">${km}</text>`; }
-  }
-  if (opts.rm && c.ix.rm) { const [x, y] = xy(c.ix.rm); marks += `<path d="M${x - 5},${y - 5}L${x + 5},${y + 5}M${x - 5},${y + 5}L${x + 5},${y - 5}" stroke="#1e2022" stroke-width="1.5"/><text x="${x + 7}" y="${y + 12}" font-size="10" fill="#1e2022">RM</text>`; }
-  return `<svg class="hodo" viewBox="0 0 ${S} ${S}" role="img" aria-label="Hodograph, knots">${g}
-    <path d="${line(lv)}" fill="none" stroke="#5d6168" stroke-width="1.3"/><path d="${line(low)}" fill="none" stroke="#1e2022" stroke-width="2.5"/>${marks}</svg>`;
-}
+const { skewT, hodograph } = window.SkewT;
 
 /* ---------- case text ---------- */
 let STATIONS = {};
@@ -377,6 +233,24 @@ function pick(cases, keyFn = c => c.id) {
   }
   return pool[Math.floor(Math.random() * pool.length)];
 }
+/* Case mix. "storm" (default) leans toward days that produced, so most reps teach something;
+   "real" draws in true proportions, where about 4 in 5 evenings are quiet. */
+const MIX_KEY = "skewt-mix-v1";
+const MIX = {
+  ttn: { group: c => c.out.cat, w: { tor: 0.3, hail2: 0.2, sev: 0.2, none: 0.3 } },
+  cap: { group: c => c.out.fired ? "broke" : (c.ix.mucape >= 500 ? "held" : "nofuel"), w: { broke: 0.5, held: 0.35, nofuel: 0.15 } }
+};
+const mixMode = () => store.get(MIX_KEY, "storm") === "real" ? "real" : "storm";
+function pickMixed(cases, drill) {
+  const m = MIX[drill];
+  if (mixMode() === "real" || !m) return pick(cases);
+  const groups = {};
+  for (const c of cases) (groups[m.group(c)] ||= []).push(c);
+  const keys = Object.keys(m.w).filter(k => groups[k]);
+  let r = Math.random() * keys.reduce((a, k) => a + m.w[k], 0);
+  for (const k of keys) { r -= m.w[k]; if (r <= 0) return pick(groups[k]); }
+  return pick(groups[keys[keys.length - 1]]);
+}
 function markSeen(id) { const s = store.get(SEEN_KEY, []); s.push(id); store.set(SEEN_KEY, s); }
 
 /* ---------- log ---------- */
@@ -435,7 +309,7 @@ function wireNext() {
 
 async function drillTTN() {
   const data = await load("00"); STATIONS = data.stations;
-  const c = pick(data.cases);
+  const c = pickMixed(data.cases, "ttn");
   drillEl.innerHTML = `<div id="plot">${soundingBlock(c)}</div>` +
     askPanel("What happened within 100 miles of this station?",
       CAT_ORDER.map(k => [k, CAT_LABEL[k]]),
@@ -454,14 +328,14 @@ async function drillTTN() {
       <p class="small">${spcText(c)}</p>
       ${factsTable(c)}
       ${nextButton()}</div>`;
-    logRep({ at: new Date().toISOString(), drill: "ttn", cases: [c.id], call: v, truth, right, why });
+    logRep({ mix: mixMode(), at: new Date().toISOString(), drill: "ttn", cases: [c.id], call: v, truth, right, why });
     wireNext();
   });
 }
 
 async function drillCap() {
   const data = await load("12"); STATIONS = data.stations;
-  const c = pick(data.cases);
+  const c = pickMixed(data.cases, "cap");
   drillEl.innerHTML = `<div id="plot">${soundingBlock(c)}</div>` +
     askPanel("Morning sounding. Does the cap break today?",
       [["yes", "Cap breaks"], ["no", "Cap holds"]],
@@ -480,7 +354,7 @@ async function drillCap() {
       <p class="small">${spcText(c)}</p>
       ${factsTable(c)}
       ${nextButton()}</div>`;
-    logRep({ at: new Date().toISOString(), drill: "cap", cases: [c.id], call: v === "yes" ? "breaks" : "holds", truth: truth === "yes" ? "breaks" : "holds", right, why });
+    logRep({ mix: mixMode(), at: new Date().toISOString(), drill: "cap", cases: [c.id], call: v === "yes" ? "breaks" : "holds", truth: truth === "yes" ? "breaks" : "holds", right, why });
     wireNext();
   });
 }
@@ -557,8 +431,8 @@ function showLog() {
     </tbody></table></div>` : `<p class="hint">No reps yet.</p>`}`;
   $("#csv").addEventListener("click", () => {
     const q = s => `"${String(s).replace(/"/g, '""')}"`;
-    const rows = [["when", "drill", "soundings", "call", "truth", "right", "why"]].concat(
-      L.map(e => [e.at, e.drill, e.cases.join(" "), e.call, e.truth, e.right, e.why]));
+    const rows = [["when", "drill", "mix", "soundings", "call", "truth", "right", "why"]].concat(
+      L.map(e => [e.at, e.drill, e.mix || "real", e.cases.join(" "), e.call, e.truth, e.right, e.why]));
     const blob = new Blob([rows.map(r => r.map(q).join(",")).join("\n")], { type: "text/csv" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "skewt-log.csv"; a.click();
   });
@@ -588,6 +462,12 @@ async function setMode(m) {
   else { drillEl.innerHTML = `<p class="hint">Loading soundings…</p>`; run(m); }
 }
 document.querySelectorAll("nav .link").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+const showMix = () => document.querySelectorAll(".mixline .link").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mix === mixMode())));
+document.querySelectorAll(".mixline .link").forEach(b => b.addEventListener("click", () => {
+  store.set(MIX_KEY, b.dataset.mix); showMix();
+  if (mode !== "log" && mode !== "two" && !$("#check")?.dataset.done) run(mode);
+}));
+showMix();
 const start = location.hash.slice(1);
 setMode(["ttn", "cap", "two", "log"].includes(start) ? start : "ttn");
 }

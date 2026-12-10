@@ -145,7 +145,7 @@ def read_reports():
 # ---------- derived numbers ----------
 def derive(levels, psfc, zsfc, hour):
     th = [l for l in levels if l["T"] is not None and l["Td"] is not None]
-    if len(th) < 10 or th[0]["p"] < psfc - 5 or th[-1]["p"] > 400:
+    if len(th) < 10 or th[0]["p"] < psfc - 5 or th[-1]["p"] > 250:
         return None
     p = np.array([l["p"] for l in th]) * units.hPa
     T = np.array([l["T"] for l in th]) * units.degC

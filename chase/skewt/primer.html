@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skew-T primer · David Mahawili</title>
+<meta name="claude:search" content="A primer on reading skew-T log-P diagrams for storm chasing, built on real 2023 Plains weather balloon soundings. Interactive charts highlight each set of lines, lift a parcel to show CAPE and CIN, compare a capped morning with the stormy evening that followed, and read hodographs. Quiet grey and white design with thin lettering.">
+<meta name="description" content="How to read a skew-T, on real Plains soundings.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1e2022; --mute: #5d6168; --line: #a9adb3; --sky: #c9ccd2; --salt: #e6e6e3; --faint: #cfd0cf; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 16px; }
+body {
+  margin: 0; background: var(--salt); color: var(--ink);
+  font-family: "Jost", Futura, "Century Gothic", "Avenir Next", sans-serif;
+  font-weight: 400; font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip;
+}
+a, .link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+a:hover, .link:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 2px; }
+header {
+  background: linear-gradient(180deg, #c3c6cc 0%, var(--sky) 55%, #d6d7da 100%);
+  border-bottom: 1px solid var(--line); text-align: center; padding: clamp(22px, 4vh, 40px) 24px clamp(14px, 2.5vh, 22px);
+}
+h1, h2, h3 { font-weight: 300; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(1.75rem, 1.1rem + 2.6vw, 3rem); letter-spacing: 0.14em; margin-right: -0.14em; }
+h2 { font-size: 1.5rem; font-weight: 400; letter-spacing: 0.1em; margin-bottom: 10px; }
+h3 { font-size: 1.05rem; font-weight: 400; letter-spacing: 0.06em; margin: 0 0 4px; }
+.lede { margin: 8px auto 0; color: var(--mute); max-width: 40em; }
+nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2em 1.8em; margin-top: clamp(12px, 2.5vh, 20px); }
+nav a { padding: 8px 0; }
+main { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+section { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 18px 44px; padding: 32px 0; border-bottom: 1px solid var(--faint); }
+section > .text p { margin: 0 0 12px; }
+.text ol, .text ul { margin: 0 0 12px; padding-left: 1.3em; }
+.text li { margin-bottom: 6px; }
+.small, .legend { color: var(--mute); font-size: 0.9rem; font-weight: 300; }
+.fig { max-width: 600px; }
+svg { display: block; width: 100%; height: auto; }
+.skewt { background: #f1f1ef; border: 1px solid var(--faint); touch-action: pan-y; }
+.hodo { background: #f1f1ef; border: 1px solid var(--faint); }
+.read { min-height: 2.9em; margin: 6px 0 0; color: var(--mute); font-size: 0.88rem; font-weight: 300; }
+button { font: inherit; color: var(--ink); cursor: pointer; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.chip { background: none; border: 1px solid var(--line); padding: 6px 12px; min-height: 40px; border-radius: 2px; letter-spacing: 0.03em; }
+.chip:hover { border-color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--salt); border-color: var(--ink); }
+.say { min-height: 5.5em; margin: 0 0 12px; }
+/* highlight one family of background lines */
+.hl .skewt [class^="f-"] { transition: opacity .2s; }
+.hl[data-hl] .skewt .f-iso, .hl[data-hl] .skewt .f-dry, .hl[data-hl] .skewt .f-moist, .hl[data-hl] .skewt .f-mix, .hl[data-hl] .skewt .f-bar { opacity: .25; }
+.hl[data-hl] .skewt .f-t, .hl[data-hl] .skewt .f-td { opacity: .3; }
+.hl[data-hl="iso"] .skewt .f-iso, .hl[data-hl="dry"] .skewt .f-dry, .hl[data-hl="moist"] .skewt .f-moist,
+.hl[data-hl="mix"] .skewt .f-mix, .hl[data-hl="bar"] .skewt .f-bar { opacity: 1; stroke: #1e2022; stroke-width: 1.6; }
+.hl[data-hl="wind"] .skewt .f-wind { stroke-width: 2; }
+.hl[data-hl="tt"] .skewt .f-t, .hl[data-hl="tt"] .skewt .f-td { opacity: 1; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.cap { margin: 4px 0 2px; letter-spacing: 0.03em; }
+.cap span { color: var(--mute); }
+.nums { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 6px 0 0; }
+.nums td { padding: 3px 0; border-bottom: 1px solid var(--faint); font-weight: 300; }
+.nums td:last-child { text-align: right; font-weight: 400; white-space: nowrap; }
+.gallery { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; }
+.gallery p { margin: 6px 0 0; font-size: 0.95rem; }
+.wide { grid-column: 1 / -1; }
+.rules { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.rules th, .rules td { text-align: left; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--faint); vertical-align: top; font-weight: 300; }
+.rules th { font-weight: 400; color: var(--mute); letter-spacing: 0.04em; }
+.rules td:first-child { font-weight: 400; }
+.scroll { overflow-x: auto; }
+.next { text-align: center; padding: 30px 0 10px; }
+.next a { font-size: 1.15rem; letter-spacing: 0.06em; }
+footer { text-align: center; padding: 18px 24px 28px; color: var(--mute); font-size: 0.92rem; }
+footer p { margin: 4px auto; max-width: 52em; }
+@media (max-width: 860px) {
+  section { grid-template-columns: minmax(0, 1fr); }
+  .gallery { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .hl .skewt [class^="f-"] { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Skew-T primer</h1>
+  <p class="lede">How to read a sounding, shown on real Plains balloon launches from spring 2023. Move your pointer or finger over any chart to read off the numbers.</p>
+  <nav aria-label="Sections">
+    <a href="#chart">The chart</a><a href="#moisture">Temperature and dewpoint</a><a href="#parcel">Lift a parcel</a>
+    <a href="#cap">The cap</a><a href="#wind">Wind</a><a href="#outcomes">Four evenings</a><a href="#rules">Rules of thumb</a>
+  </nav>
+</header>
+<main id="main"><p class="small" style="padding:24px 0">Loading soundings…</p></main>
+<p class="next"><a href="./">Practice in the skew-T drill</a></p>
+<footer>
+  <p>Soundings, storm reports and SPC outlooks from the <a href="https://mesonet.agron.iastate.edu/">Iowa Environmental Mesonet</a> and <a href="https://www.spc.noaa.gov/climo/reports/">SPC</a>. Rules of thumb are rough guides, not hard lines.</p>
+  <p><a href="./">Skew-T drill</a> · <a href="/chase/">Chase</a> · <a href="/">David Mahawili</a></p>
+</footer>
+<script src="chart.js"></script>
+<script>
+"use strict";
+{
+const { skewT, hodograph, readout, parcelAreas, parcelStart, envT, heightAt } = window.SkewT;
+const $ = (s, el = document) => el.querySelector(s);
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const F = c => Math.round(c * 9 / 5 + 32);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const MONTHS = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."];
+let ST = {};
+function when(c) {
+  const d = new Date(c.t.slice(0, 10) + "T12:00:00Z");
+  if (c.h === 0) d.setUTCDate(d.getUTCDate() - 1);
+  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}, ${c.h === 0 ? "7 pm" : "7 am"}`;
+}
+const title = c => `${esc(ST[c.st].name)} <span>· ${when(c)}</span>`;
+const hasRead = id => `<p class="read" id="${id}" aria-live="off"></p>`;
+function wireRead(fig, c, id) {
+  const svg = fig.querySelector(".skewt"), out = document.getElementById(id);
+  const idle = "Move over the chart to read it.";
+  out.textContent = idle;
+  readout(svg, c, t => { out.textContent = t || idle; });
+}
+const numTable = rows => `<table class="nums">${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>`;
+
+/* points to mark on the main sounding, found from the data rather than placed by hand */
+function features(c) {
+  const lv = c.lev.filter(l => l[2] != null && l[3] != null);
+  const at = p => lv.reduce((b, l) => Math.abs(l[0] - p) < Math.abs(b[0] - p) ? l : b);
+  const sfc = lv[0];
+  const mid = at(600);
+  // tropopause: the coldest point above 400 mb
+  const trop = c.lev.filter(l => l[2] != null && l[0] <= 400 && l[0] >= 100).reduce((b, l) => l[2] < b[2] ? l : b);
+  // morning inversion: the layer in the lowest 250 mb where temperature rises most with height
+  let inv = null, best = 0;
+  for (let i = 1; i < lv.length && lv[i][0] > sfc[0] - 250; i++) {
+    const d = lv[i][2] - lv[i - 1][2];
+    if (d > best) { best = d; inv = lv[i]; }
+  }
+  return { sfc, mid, trop, inv };
+}
+
+const SECTIONS = {
+chart(D) {
+  const c = D.main;
+  const say = {
+    "": "Pick a set of lines to see where it runs.",
+    bar: "Pressure, in millibars, falls as you go up. The scale is stretched so each layer of air gets fair room. The km labels on the left are height above the ground at this station.",
+    iso: "Temperature lines lean up and to the right. That lean is the skew. To read a temperature, follow the slanted line down to the bottom axis, not straight down.",
+    dry: "Dry adiabats are the path of rising air that has no cloud in it. It cools fast, about 10°C for every kilometre.",
+    moist: "Moist adiabats are the path of rising air inside a cloud. It cools more slowly, because water condensing gives off heat.",
+    mix: "Mixing ratio lines show how much water vapour the air holds, in grams per kilogram. Air with its dewpoint on the same line has the same moisture.",
+    tt: "The heavy line is the measured temperature. The faded line is the dewpoint. These two lines are the sounding itself; everything else is the grid you read them against.",
+    wind: "Wind barbs on the right. The staff points to where the wind comes from. A long feather is 10 kt, a short one 5 kt and a flag 50 kt."
+  };
+  const chips = [["tt", "Temperature and dewpoint"], ["bar", "Pressure"], ["iso", "Temperature lines"], ["dry", "Dry adiabats"], ["moist", "Moist adiabats"], ["mix", "Mixing ratio"], ["wind", "Wind barbs"]];
+  return {
+    html: `<div class="text"><h2>The chart</h2>
+      <p>A skew-T is one weather balloon's trip up through the sky, drawn on a grid built so that rising air follows simple lines. Once you know the lines, you can see at a glance how a pocket of air would behave if something lifted it.</p>
+      <p>This one is Norman, Oklahoma, on May 11, 2023. That evening there were eight tornado reports within 100 miles. Pick a set of lines.</p>
+      <div class="chips" id="hlchips" role="group" aria-label="Highlight lines">${chips.map(([k, l]) => `<button class="chip" data-k="${k}" aria-pressed="false">${l}</button>`).join("")}</div>
+      <p class="say" id="hlsay">${say[""]}</p></div>
+      <div class="fig hl" id="hlfig"><p class="cap">${title(c)}</p>${skewT(c)}${hasRead("r1")}</div>`,
+    wire() {
+      const fig = $("#hlfig"), out = $("#hlsay");
+      wireRead(fig, c, "r1");
+      document.querySelectorAll("#hlchips .chip").forEach(b => b.addEventListener("click", () => {
+        const on = b.getAttribute("aria-pressed") !== "true";
+        document.querySelectorAll("#hlchips .chip").forEach(x => x.setAttribute("aria-pressed", "false"));
+        if (on) { b.setAttribute("aria-pressed", "true"); fig.dataset.hl = b.dataset.k; out.textContent = say[b.dataset.k]; }
+        else { delete fig.dataset.hl; out.textContent = say[""]; }
+      }));
+    }
+  };
+},
+
+moisture(D) {
+  const c = D.main, f = features(c);
+  const lr = c.ix.lr75;
+  const marks = [
+    { p: f.sfc[0] - 8, T: f.sfc[3], n: 1 },
+    { p: 600, T: envT(c, 600), n: 2 },
+    { p: f.mid[0], T: f.mid[3], n: 3 },
+    { p: f.trop[0], T: f.trop[2], n: 4 }
+  ];
+  return {
+    html: `<div class="text"><h2>Temperature and dewpoint</h2>
+      <p>Where the two lines sit close together, the air is close to saturated. Where they spread apart, it is dry. Read them from the ground up.</p>
+      <ol>
+        <li><b>Moisture at the ground.</b> A dewpoint of ${F(f.sfc[3])}°F. Storms feed on this layer; in the Plains, low 60s or better is usually enough.</li>
+        <li><b>Steep lapse rate aloft.</b> Between 700 and 500 mb the temperature falls ${lr}°C per km, close to the dry adiabats. This warm, dry layer usually blows in from the high desert. It adds power to updrafts and helps grow big hail.</li>
+        <li><b>Dry air aloft.</b> The dewpoint falls far below the temperature. Dry mid-levels are normal on big Plains days.</li>
+        <li><b>The tropopause.</b> Near ${Math.round(f.trop[0] / 10) * 10} mb the temperature stops falling. Storm tops flatten out into anvils close to here.</li>
+      </ol></div>
+      <div class="fig" id="mfig"><p class="cap">${title(c)}</p>${skewT(c, { marks })}${hasRead("r2")}</div>`,
+    wire() { wireRead($("#mfig"), c, "r2"); }
+  };
+},
+
+parcel(D) {
+  const c = D.main;
+  const P = {
+    ml: ["Mixed layer", `The average of the lowest 100 mb. This is the best guess for an afternoon storm, since daytime heating stirs that layer together. MLCAPE ${fmt(c.ix.mlcape)} J/kg, MLCIN ${fmt(c.ix.mlcin)} J/kg.`],
+    sb: ["Surface", `Air taken right at the ground. It runs a bit warmer and wetter than the mixed layer, so it usually shows more CAPE. SBCAPE ${fmt(c.ix.sbcape)} J/kg, SBCIN ${fmt(c.ix.sbcin)} J/kg.`],
+    mu: ["Most unstable", `The level in the lowest 300 mb with the most energy. It catches storms that feed on air above a cool surface layer. MUCAPE ${fmt(c.ix.mucape)} J/kg.`]
+  };
+  const draw = k => skewT(c, { parcel: k, shade: true, levels: true });
+  return {
+    html: `<div class="text"><h2>Lift a parcel</h2>
+      <p>Pretend you lift a small pocket of air from near the ground. It cools along a dry adiabat until it saturates at the <b>LCL</b>, which is where the cloud base sits. Above that it follows a moist adiabat. The dashed line is that path.</p>
+      <p>Wherever the parcel is warmer than the air around it, it rises on its own. That shaded area is <b>CAPE</b>, the fuel. Below the <b>LFC</b> it is colder than its surroundings and has to be pushed. That hatched area is <b>CIN</b>, the cap. It rises until the <b>EL</b>, where it stops being warmer, which is close to the anvil level.</p>
+      <div class="chips" id="pchips" role="group" aria-label="Parcel">${Object.entries(P).map(([k, v]) => `<button class="chip" data-k="${k}" aria-pressed="${k === "ml"}">${v[0]}</button>`).join("")}</div>
+      <p class="say" id="psay">${P.ml[1]}</p></div>
+      <div class="fig" id="pfig"><p class="cap">${title(c)}</p><div id="pplot">${draw("ml")}</div>${hasRead("r3")}</div>`,
+    wire() {
+      wireRead($("#pfig"), c, "r3");
+      document.querySelectorAll("#pchips .chip").forEach(b => b.addEventListener("click", () => {
+        document.querySelectorAll("#pchips .chip").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+        $("#pplot").innerHTML = draw(b.dataset.k); $("#psay").textContent = P[b.dataset.k][1];
+        wireRead($("#pfig"), c, "r3");
+      }));
+    }
+  };
+},
+
+cap(D) {
+  const m = D.morning, e = D.main, k = D.capped, f = features(m);
+  const marks = f.inv ? [{ p: f.inv[0], T: f.inv[2], n: 1 }] : [];
+  return {
+    html: `<div class="text"><h2>The cap</h2>
+      <p>A cap is a warm layer above the ground: the temperature goes <i>up</i> with height for a while (1). Rising air hits it, turns colder than its surroundings and sinks back. A cap holds storms back until heating, moisture or lift from a front or dryline wears it down.</p>
+      <p>Caps come in two kinds. Same station, same day: at 7 am Norman had ${fmt(Math.abs(m.ix.mlcin))} J/kg of CIN, which looks scary. But it came from a shallow layer the ground cooled overnight, and the sun burns that off. By 7 pm the ground was ${F(e.ix.sfcT)}°F with a ${F(e.ix.sfcTd)}°F dewpoint, the CIN was down to ${fmt(Math.abs(e.ix.mlcin))} J/kg, and storms were producing tornadoes.</p>
+      <p>The cap that matters sits higher, as a warm layer around 850 to 700 mb. Daytime heating doesn't reach it easily, so it takes real lift or a lot of heating to break.</p>
+      <p>A quick check is the temperature at 700 mb. On the southern Plains, 10°C or warmer often caps storms, and at 14°C or warmer they rarely break through without strong lift.</p></div>
+      <div class="pair wide-pair"><div class="fig" id="cfa"><p class="cap">${title(m)}</p>${skewT(m, { parcel: "ml", shade: true, marks })}${hasRead("r4")}</div>
+      <div class="fig" id="cfb"><p class="cap">${title(e)}</p>${skewT(e, { parcel: "ml", shade: true })}${hasRead("r5")}</div></div>
+      <div class="text"><h3>When the high cap wins</h3>
+      <p>Norman on June 27 had enormous fuel: ${fmt(k.ix.mlcape)} J/kg of MLCAPE. But the cap was ${fmt(Math.abs(k.ix.mlcin))} J/kg and 700 mb sat at ${k.ix.t700}°C. No severe weather was reported within 100 miles. Huge CAPE under a strong cap is a classic bust unless something forces the air up.</p></div>
+      <div class="fig" id="cfc"><p class="cap">${title(k)}</p>${skewT(k, { parcel: "ml", shade: true })}${hasRead("r6")}</div>`,
+    wire() { wireRead($("#cfa"), m, "r4"); wireRead($("#cfb"), e, "r5"); wireRead($("#cfc"), k, "r6"); }
+  };
+},
+
+wind(D) {
+  const c = D.main, w = D.weak;
+  const card = (x, id) => `<div><p class="cap">${title(x)}</p>${hodograph(x, { rm: true, shade: true })}
+    ${numTable([["0-6 km shear", `${x.ix.shear6} kt`], ["0-1 km helicity", `${fmt(x.ix.srh1)} m²/s²`]])}</div>`;
+  return {
+    html: `<div class="text"><h2>Wind</h2>
+      <p>The barbs show how the wind changes as you go up. For tornadoes you want two things: <b>speed shear</b>, wind getting much stronger with height, and <b>turning</b>, wind veering from southeast near the ground to west aloft.</p>
+      <p>A hodograph plots the same winds as dots joined from the ground up, measured from the centre. A <b>long</b> line means strong shear, which organizes storms into supercells. A line that <b>curves clockwise</b> near the ground means spin the storm can tilt into its updraft. That spin is helicity. The shaded wedge between the lowest kilometre of the line and the storm's motion (RM) shows it.</p>
+      <p>On the left is the tornado evening. On the right is Norman on May 9, with ${fmt(w.ix.mlcape)} J/kg of MLCAPE but only ${w.ix.shear6} kt of shear: the wind barely changed between the ground and 6 km. Without shear, storms can't organize, and nothing severe was reported within 100 miles.</p></div>
+      <div class="pair">${card(c)}${card(w)}</div>`,
+    wire() {}
+  };
+},
+
+outcomes(D) {
+  const G = [
+    [D.main, "Tornadoes",
+      `Moist low levels, ${fmt(D.main.ix.mlcape)} J/kg of MLCAPE, ${D.main.ix.shear6} kt of shear, ${fmt(D.main.ix.srh1)} m²/s² of low-level helicity and a cloud base near ${fmt(D.main.ix.lcl)} m. Everything stacked.`],
+    [D.hail, "2-inch hail, no tornadoes",
+      `Big fuel (${fmt(D.hail.ix.mlcape)} J/kg) and a steep ${D.hail.ix.lr75}°C/km lapse rate grew hail. Weak low-level helicity (${fmt(D.hail.ix.srh1)} m²/s²) and a high cloud base (${fmt(D.hail.ix.lcl)} m) kept tornadoes away.`],
+    [D.capped, "Nothing severe: the cap held",
+      `${fmt(D.capped.ix.mlcape)} J/kg of MLCAPE under ${fmt(Math.abs(D.capped.ix.mlcin))} J/kg of CIN, with no strong lift nearby.`],
+    [D.bust, "Nothing severe: no trigger",
+      `This one looks like a tornado sounding: ${fmt(D.bust.ix.mlcape)} J/kg, ${D.bust.ix.shear6} kt of shear, ${fmt(D.bust.ix.srh1)} m²/s², a low cloud base and almost no cap. Still, no severe weather was reported within 100 miles. The sounding tells you what a storm <i>could</i> do; whether one forms is a surface and radar question.`]
+  ];
+  return {
+    html: `<div class="text wide"><h2>Four evenings</h2>
+      <p>Real outcomes within 100 miles of the balloon. The dashed line is the mixed-layer parcel, with CAPE shaded and CIN hatched.</p></div>
+      <div class="gallery">${G.map(([c, h, t], i) => `<div class="fig" id="g${i}"><p class="cap">${title(c)}</p>${skewT(c, { parcel: "ml", shade: true })}
+        ${hasRead("rg" + i)}<h3>${h}</h3><p>${t}</p></div>`).join("")}</div>`,
+    wire() { G.forEach(([c], i) => wireRead($("#g" + i), c, "rg" + i)); }
+  };
+},
+
+rules() {
+  const R = [
+    ["MLCAPE", "Under 500 J/kg", "1,000 to 2,500", "Over 2,500", "Fuel. Low-CAPE tornadoes happen when shear is very strong."],
+    ["MLCIN", "Below -150 J/kg", "-50 to -150", "0 to -50", "The cap. Moderate caps can help by keeping storms few and separate."],
+    ["0-6 km shear", "Under 25 kt", "25 to 40", "40 or more", "Organization. 40 kt or more supports supercells."],
+    ["0-1 km helicity", "Under 100 m²/s²", "100 to 200", "Over 200", "Low-level spin for tornadoes."],
+    ["ML LCL height", "Over 1,500 m", "1,000 to 1,500", "Under 1,000", "Cloud base. Lower favors tornadoes."],
+    ["700-500 mb lapse rate", "Under 6.5 °C/km", "6.5 to 7.5", "Over 7.5", "Steeper means stronger updrafts and bigger hail."],
+    ["700 mb temperature", "14 °C or warmer", "10 to 14", "Under 10", "A quick cap check on the southern Plains."],
+    ["Sig. tornado parameter", "Under 1", "1 to 3", "Over 3", "Combines CAPE, LCL, helicity and shear into one number."]
+  ];
+  return {
+    html: `<div class="text wide"><h2>Rules of thumb</h2>
+      <p>Use these to sort a sounding quickly, then look at the whole picture. They're rough guides, not hard lines, and the drill will show you plenty of exceptions.</p>
+      <div class="scroll"><table class="rules"><thead><tr><th>Ingredient</th><th>Works against storms</th><th>Worth watching</th><th>Strong signal</th><th>What it tells you</th></tr></thead>
+      <tbody>${R.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`,
+    wire() {}
+  };
+}
+};
+
+fetch("data/primer.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+  ST = d.stations;
+  const parts = Object.entries(SECTIONS).map(([id, fn]) => [id, fn(d.cases)]);
+  $("#main").innerHTML = parts.map(([id, s]) => `<section id="${id}">${s.html}</section>`).join("");
+  parts.forEach(([, s]) => s.wire());
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}).catch(e => { $("#main").innerHTML = `<p class="small" style="padding:24px 0">Couldn't load the soundings (${esc(e.message)}). Reload to try again.</p>`; });
+}
+</script>
+</body>
+</html>
