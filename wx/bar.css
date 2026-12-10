@@ -20,3 +20,15 @@
 .wxb[aria-current="page"] { background: #1e2022; color: #e6e6e3; border-color: #1e2022; }
 .wxb:focus-visible { outline: 2px solid #1e2022; outline-offset: 3px; }
 @media (max-width: 440px) { .wxtabs { gap: 6px; } .wxb { padding: 6px 11px; font-size: 0.95rem; letter-spacing: 0.02em; } }
+
+/* Small option buttons, same look as the banner buttons, for use inside pages (drill modes, toggles). */
+.wxsm {
+  display: inline-flex; align-items: center; min-height: 34px; padding: 4px 12px;
+  font: inherit; font-size: 0.92rem; letter-spacing: 0.03em; line-height: 1.2;
+  color: #1e2022; background: none; border: 1px solid #a9adb3; border-radius: 2px;
+  text-decoration: none; cursor: pointer;
+}
+.wxsm:hover { border-color: #1e2022; text-decoration: none; }
+.wxsm[aria-current="true"], .wxsm[aria-current="page"], .wxsm[aria-pressed="true"] { background: #1e2022; color: #e6e6e3; border-color: #1e2022; }
+.wxsm:focus-visible { outline: 2px solid #1e2022; outline-offset: 3px; }
+.wxrow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
