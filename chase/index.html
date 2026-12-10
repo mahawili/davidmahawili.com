@@ -77,6 +77,11 @@ li .name { font-size: 1.05rem; letter-spacing: 0.06em; margin-right: 0.9em; }
 li .pair { font-size: 1.05rem; margin-right: 0.9em; }
 li p { margin: 4px 0 0; color: var(--mute); font-size: 0.95rem; font-weight: 300; }
 
+.otlk { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.otlk a { text-decoration: none; display: block; }
+.otlk img { display: block; width: 100%; height: auto; background: #d9dad8; border: 1px solid #cfd0cf; }
+.otlk span { display: inline-block; margin-top: 8px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.otlk a:hover span { text-decoration-thickness: 2px; }
 details { grid-column: 1 / -1; margin-top: 8px; }
 summary { cursor: pointer; padding: 10px 0; min-height: 44px; letter-spacing: 0.04em; }
 .offices { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 28px 40px; margin-top: 20px; }
@@ -90,6 +95,7 @@ footer a { color: var(--ink); }
 
 @media (max-width: 760px) {
   section { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .otlk { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
 </head>
@@ -107,8 +113,7 @@ footer a { color: var(--ink); }
 <script>
 {
 const S=[
-{id:"big-picture",n:"Big picture",t:"Day 1 to 3",c:"",why:"Whether there is a setup, and where.",L:[
-["SPC convective outlooks","Day 1 to 3 risk","https://www.spc.noaa.gov/products/outlook/","SPC"]]},
+{id:"big-picture",n:"Big picture",t:"Day 1 to 3",c:"",why:"Whether there is a setup, and where.",F:[1,2,3],L:[]},
 {id:"models",n:"Models",t:"Morning to midday",c:"",why:"When and where storms fire.",L:[
 ["HRRR","Timing and placement","https://weather.cod.edu/forecast/?parms=current-HRRR-CGP-prec-radar-0-0-100","COD","https://www.pivotalweather.com/model.php?m=hrrr","Pivotal"],
 ["RRFS","Second opinion, replaced the NAM","https://weather.cod.edu/forecast/?parms=current-RRFS-CGP-prec-radar-0-0-100","COD","https://www.pivotalweather.com/model.php?m=rrfs","Pivotal"]]},
@@ -136,14 +141,16 @@ const O=[["Texas",[["Amarillo","AMA"],["Corpus Christi","CRP"],["El Paso","EPZ"]
 const P=(c,p)=>`https://forecast.weather.gov/product.php?site=NWS&issuedby=${c}&product=${p}&format=CI&version=1&glossary=1`;
 const A=u=>`href="${u}" target="_blank" rel="noopener"`;
 
+const v=new Date().toISOString().slice(0,13);
+const figs=F=>`<div class="otlk">${F.map(d=>`<a ${A(`https://www.spc.noaa.gov/products/outlook/day${d}otlk.html`)}><img src="https://www.spc.noaa.gov/products/outlook/day${d}otlk.png?v=${v}" alt="SPC day ${d} convective outlook map" loading="lazy" width="1630" height="1110"><span>Day ${d}</span></a>`).join("")}</div>`;
 document.getElementById("nav").innerHTML=S.map(s=>`<a href="#${s.id}">${s.n}</a>`).join("");
 
 const offices=`<details><summary>Local NWS discussions</summary><div class="offices">${
 O.map(([st,list])=>`<div><h3>${st}</h3>${list.map(([nm,c])=>`<div class="office"><span>${nm}</span><span><a ${A(P(c,"AFD"))}>Discussion</a><a ${A(P(c,"HWO"))}>Outlook</a></span></div>`).join("")}</div>`).join("")
 }</div></details>`;
 
-document.getElementById("main").innerHTML=S.map((s,i)=>`<section id="${s.id}"><div><h2>${s.n}</h2><p class="why">${s.why}</p></div><ul>${
-s.L.map(([n,d,u,tag,u2,tag2])=>u2?`<li><span class="name">${n}</span><a class="pair" ${A(u)}>${tag}</a><a class="pair" ${A(u2)}>${tag2}</a><p>${d}</p></li>`:`<li><a ${A(u)}>${n}</a><span class="src">${tag}</span><p>${d}</p></li>`).join("")}</ul>${i===0?offices:""}</section>`).join("");
+document.getElementById("main").innerHTML=S.map((s,i)=>`<section id="${s.id}"><div><h2>${s.n}</h2><p class="why">${s.why}</p></div>${s.F?figs(s.F):""}${s.L.length?`<ul>${
+s.L.map(([n,d,u,tag,u2,tag2])=>u2?`<li><span class="name">${n}</span><a class="pair" ${A(u)}>${tag}</a><a class="pair" ${A(u2)}>${tag2}</a><p>${d}</p></li>`:`<li><a ${A(u)}>${n}</a><span class="src">${tag}</span><p>${d}</p></li>`).join("")}</ul>`:""}${i===0?offices:""}</section>`).join("");
 }
 </script>
 </body>
