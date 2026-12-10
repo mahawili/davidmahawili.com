@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chase day forecast</title>
+<meta name="claude:search" content="A storm chasing forecast dashboard: links to severe weather outlooks, weather models, soundings, satellite, surface maps and radar, grouped in the order a chaser works through a forecast. Five numbered stages run from the big picture to the nowcast, with NWS office discussions by state.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working tool, calm and dense, like a forecaster's bench sheet.
+   IDEA: the chase day as a timeline, morning outlook to evening radar.
+   PICTURE: a five-stage band across the top, coloured along a radar reflectivity scale.
+   COLOUR and TYPE: deep navy ground both themes; stage colours blue to teal to yellow to orange to red; Red Hat Display + Text.
+   LAYOUT: stage band, then one section per stage with a grid of link cards; offices table last. */
+:root{color-scheme:dark;--bg:#0b1433;--panel:#121d45;--line:#26346b;--ink:#eef1fb;--mute:#a9b3d6;
+--s1:#3b4fd8;--s2:#4fc1c6;--s3:#a6d96a;--s4:#f7c948;--s5:#e8452c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+.sub{color:var(--mute);margin:10px 0 0;max-width:62ch}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:28px;list-style:none;padding:0}
+.steps a{display:block;text-decoration:none;padding:16px 14px 14px;border-radius:6px;background:var(--panel);border-top:6px solid var(--c);min-height:118px;transition:transform .15s}
+.steps a:hover,.steps a:focus-visible{transform:translateY(-3px);outline:none;background:#18265a}
+.steps b{display:block;font:800 22px/1.1 "Red Hat Display",sans-serif}
+.steps span{display:block;color:var(--mute);font-size:14px;margin-top:6px}
+.steps small{display:block;color:var(--c);font-weight:500;font-size:13px;margin-bottom:6px}
+section{border-top:1px solid var(--line)}
+section h2{font-size:30px;display:flex;align-items:center;gap:12px}
+section h2::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
+.why{color:var(--mute);margin:8px 0 20px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.card{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px;min-height:44px}
+.card:hover,.card:focus-visible{border-color:var(--c);outline:none}
+.card b{display:block;font-weight:500}
+.card i{display:block;font-style:normal;color:var(--mute);font-size:14px;margin-top:4px}
+.card em{font-style:normal;font-size:13px;color:var(--c)}
+.note{font-size:14px;color:var(--mute);margin-top:14px}
+details{margin-top:22px}
+summary{cursor:pointer;font-weight:500;padding:10px 0;min-height:44px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500}
+td a{display:inline-block;padding:4px 8px;border:1px solid var(--line);border-radius:4px;text-decoration:none;margin-right:4px}
+td a:hover,td a:focus-visible{border-color:var(--s1);outline:none}
+.scroll{overflow-x:auto}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}.steps a{min-height:0;border-top:0;border-left:6px solid var(--c)}}
+@media(prefers-reduced-motion:reduce){.steps a{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Chase day forecast</h1>
+  <p class="sub">Work top to bottom: the setup first, then the models, the soundings, what the sky and surface are doing now, and finally radar.</p>
+  <ol class="steps" id="steps"></ol>
+</header>
+<main id="main"></main>
+<footer class="band">Link list seeded from the Tempest Tours Tornado Alley Forecast Center. Every link opens in a new tab.</footer>
+<script>
+{
+const S=[
+{id:"big-picture",n:"Big picture",t:"Day 1 to 8",c:"--s1",why:"Is there a setup at all, and roughly where? Start with SPC, then read the local office discussions for the target area.",L:[
+["SPC convective outlooks","Day 1 to 3 risk areas and tornado probabilities","https://www.spc.noaa.gov/products/outlook/","SPC"],
+["SPC day 4 to 8 outlook","Early signal for the coming week","https://www.spc.noaa.gov/products/exper/day4-8/","SPC"],
+["CSU severe forecasts","Machine learning severe probabilities, days 1 to 8","https://schumacher.atmos.colostate.edu/hilla/csu_mlp/index.php","Colorado State"],
+["NWS office map","Find the office covering your target","https://www.weather.gov/srh/nwsoffices","NWS"]]},
+{id:"models",n:"Models",t:"Morning to midday",c:"--s2",why:"HRRR for timing and storm placement, RRFS as the second high resolution opinion, REFS to see how much the members agree. The NAM and NAM 3 km nest were retired on Nov 3, 2026; RRFS replaced them.",L:[
+["HRRR","Pivotal Weather","https://www.pivotalweather.com/model.php?m=hrrr","Required"],
+["HRRR","Tropical Tidbits","https://www.tropicaltidbits.com/analysis/models/?model=hrrr","Required"],
+["RRFS","Pivotal Weather","https://www.pivotalweather.com/model.php?m=rrfs","Replaces NAM"],
+["RRFS","Tropical Tidbits","https://www.tropicaltidbits.com/analysis/models/?model=rrfs","Replaces NAM"],
+["College of DuPage models","HRRR, RRFS and more in one viewer","https://weather.cod.edu/forecast/","COD"],
+["SPC REFS ensemble","RRFS ensemble plus HRRR members, replaces HREF","https://www.spc.noaa.gov/exper/refs/viewer/","SPC"],
+["Texas Tech WRF","Real-time convection-allowing run","http://www.atmo.ttu.edu/bancell/real_time_WRF/ttuwrfhome.php","Texas Tech"]]},
+{id:"soundings",n:"Soundings",t:"Morning and 18z",c:"--s3",why:"Will the cap break, and is the wind profile tornadic? Check the 12z balloons, then model soundings at your target for the afternoon.",L:[
+["SPC observed soundings","Today's balloon launches, analysed","https://www.spc.noaa.gov/exper/soundings/","Observed"],
+["University of Wyoming","Sounding archive and current data","https://weather.uwyo.edu/upperair/sounding.shtml","Observed"],
+["Model soundings, Pivotal","Open a HRRR or RRFS map and click your target","https://www.pivotalweather.com/model.php?m=hrrr","Forecast"],
+["Model soundings, COD","Forecast soundings from the COD model viewer","https://weather.cod.edu/forecast/","Forecast"]]},
+{id:"satellite-surface",n:"Satellite and surface",t:"Late morning on",c:"--s4",why:"Where is the dryline, the warm front, the outflow? Where is the cloud cover clearing and the cumulus building? Temperature and dewpoint spread and wind barbs live here.",L:[
+["SPC mesoanalysis","Hourly CAPE, shear, dewpoint depression, wind barbs","https://www.spc.noaa.gov/exper/mesoanalysis/","SPC"],
+["WPC surface analysis","Fronts and drylines, zoomable","https://www.wpc.ncep.noaa.gov/html/sfc-zoom.php","WPC"],
+["COD surface analysis","Station plots and surface maps","https://weather.cod.edu/analysis/","COD"],
+["COD satellite and radar","GOES visible, infrared, water vapour","https://weather.cod.edu/satrad/","COD"],
+["GOES-East visible","NASA loop of cloud cover","https://weather.ndc.nasa.gov/goes/abi/goesEastconusband02.html","NASA"],
+["NOAA STAR GOES-East","Full CONUS imagery and loops","https://www.star.nesdis.noaa.gov/GOES/conus.php?sat=G19","NOAA"],
+["Southern Plains surface plot","Station plot with wind barbs","http://weather.rap.ucar.edu/surface/sfc_aus.gif","NCAR"],
+["Central Plains surface plot","Station plot with wind barbs","http://weather.rap.ucar.edu/surface/sfc_ict.gif","NCAR"],
+["High Plains surface plot","Station plot with wind barbs","http://weather.rap.ucar.edu/surface/sfc_den.gif","NCAR"],
+["Northern Plains surface plot","Station plot with wind barbs","http://weather.rap.ucar.edu/surface/sfc_pir.gif","NCAR"]]},
+{id:"nowcast",n:"Nowcast",t:"Initiation on",c:"--s5",why:"Storms are going up. Watches, mesoscale discussions, radar and warnings.",L:[
+["SPC mesoscale discussions","Where SPC is watching right now","https://www.spc.noaa.gov/products/md/","SPC"],
+["SPC watches","Tornado and severe thunderstorm watches","https://www.spc.noaa.gov/products/watch/","SPC"],
+["NWS radar","Radar sites, reflectivity and velocity","https://radar.weather.gov/","NWS"],
+["NWS warnings and hazards","Live warning polygons, zoomable","https://www.weather.gov/wrh/hazards","NWS"],
+["Oklahoma Mesonet","Current conditions, dense station network","http://www.mesonet.org/data/public/mesonet/maps/realtime/current.wx.gif","OU"],
+["SPC storm reports, today","Tornado, hail and wind reports","https://www.spc.noaa.gov/climo/reports/today.html","SPC"]]}];
+
+const O=[["Texas",[["Amarillo","AMA"],["Corpus Christi","CRP"],["El Paso","EPZ"],["Fort Worth","FWD"],["Lubbock","LUB"],["Midland","MAF"],["New Braunfels","EWX"],["San Angelo","SJT"]]],
+["Oklahoma",[["Norman","OUN"],["Tulsa","TSA"]]],
+["Kansas",[["Dodge City","DDC"],["Goodland","GLD"],["Topeka","TOP"],["Wichita","ICT"]]],
+["Nebraska",[["Hastings","GID"],["North Platte","LBF"],["Omaha","OAX"]]],
+["South Dakota",[["Aberdeen","ABR"],["Rapid City","UNR"],["Sioux Falls","FSD"]]],
+["North Dakota",[["Bismarck","BIS"],["Grand Forks","FGF"]]],
+["Colorado",[["Boulder","BOU"],["Pueblo","PUB"]]],
+["Wyoming",[["Cheyenne","CYS"],["Riverton","RIW"]]],
+["Montana",[["Billings","BYZ"],["Glasgow","GGW"]]],
+["New Mexico",[["Albuquerque","ABQ"]]],
+["Iowa",[["Des Moines","DMX"]]]];
+const P=(c,p)=>`https://forecast.weather.gov/product.php?site=NWS&issuedby=${c}&product=${p}&format=CI&version=1&glossary=1`;
+const A=u=>`href="${u}" target="_blank" rel="noopener"`;
+
+document.getElementById("steps").innerHTML=S.map((s,i)=>`<li><a href="#${s.id}" style="--c:var(${s.c})"><small>${i+1} · ${s.t}</small><b>${s.n}</b><span>${s.L.length} links</span></a></li>`).join("");
+
+const offices=`<details><summary>NWS office discussions and hazardous weather outlooks, by state</summary><div class="scroll"><table><thead><tr><th>State</th><th>Office</th><th>Read</th></tr></thead><tbody>${
+O.map(([st,list])=>list.map(([nm,c],j)=>`<tr><td>${j?"":st}</td><td>${nm}</td><td><a ${A(P(c,"AFD"))}>Discussion</a><a ${A(P(c,"HWO"))}>Hazard outlook</a></td></tr>`).join("")).join("")
+}</tbody></table></div></details>`;
+
+document.getElementById("main").innerHTML=S.map((s,i)=>`<section id="${s.id}" style="--c:var(${s.c})"><div class="band"><h2>${s.n}</h2><p class="why">${s.why}</p><div class="grid">${
+s.L.map(([n,d,u,tag])=>`<a class="card" ${A(u)}><em>${tag}</em><b>${n}</b><i>${d}</i></a>`).join("")}</div>${i===0?offices:""}</div></section>`).join("");
+}
+</script>
+</body>
+</html>
