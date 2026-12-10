@@ -95,7 +95,7 @@ footer a { color: var(--ink); }
 <body>
 <header>
   <h1>Chase</h1>
-  <p class="lede">Forecast links, in the order of a chase day. Start with the big picture and work down to radar.</p>
+  <p class="lede">Forecast links, in chase day order.</p>
   <nav id="nav"></nav>
 </header>
 <main id="main"></main>
@@ -106,19 +106,19 @@ footer a { color: var(--ink); }
 <script>
 {
 const S=[
-{id:"big-picture",n:"Big picture",t:"Day 1 to 3",c:"",why:"Is there a setup at all, and roughly where? Read the SPC outlook, then the local office discussion for your target to see how the forecasters are reasoning.",L:[
-["SPC convective outlooks","Day 1 to 3 risk areas and tornado probabilities","https://www.spc.noaa.gov/products/outlook/","SPC"]]},
-{id:"models",n:"Models",t:"Morning to midday",c:"",why:"HRRR for timing and storm placement. RRFS as a second opinion; it replaced the NAM, which NWS retired on Nov 3, 2026. Open a map and click your target for a model sounding.",L:[
-["HRRR","Hourly high resolution runs, out to 48 hours","https://www.pivotalweather.com/model.php?m=hrrr","Pivotal"],
-["RRFS","Second high resolution opinion","https://www.pivotalweather.com/model.php?m=rrfs","Pivotal"]]},
-{id:"soundings",n:"Soundings",t:"12z and 18z",c:"",why:"Will the cap break, and is the wind profile tornadic? Check the morning balloons.",L:[
-["SPC observed soundings","Today's balloon launches, analysed","https://www.spc.noaa.gov/exper/soundings/","SPC"]]},
-{id:"satellite-surface",n:"Satellite and surface",t:"Late morning on",c:"",why:"Where are the dryline and the boundaries? Where is the sky clearing and the cumulus building?",L:[
-["SPC mesoanalysis","Hourly CAPE, shear, dewpoint depression, wind barbs","https://www.spc.noaa.gov/exper/mesoanalysis/","SPC"],
-["WPC surface analysis","Fronts and drylines, zoomable","https://www.wpc.ncep.noaa.gov/html/sfc-zoom.php","WPC"],
-["COD satellite","GOES visible loops","https://weather.cod.edu/satrad/","COD"]]},
-{id:"nowcast",n:"Nowcast",t:"Initiation on",c:"",why:"Storms are going up. What SPC is watching, and what the radar shows.",L:[
-["SPC mesoscale discussions","Where SPC is watching right now","https://www.spc.noaa.gov/products/md/","SPC"],
+{id:"big-picture",n:"Big picture",t:"Day 1 to 3",c:"",why:"Is there a setup, and where?",L:[
+["SPC convective outlooks","Day 1 to 3 risk","https://www.spc.noaa.gov/products/outlook/","SPC"]]},
+{id:"models",n:"Models",t:"Morning to midday",c:"",why:"When and where do storms fire?",L:[
+["HRRR","Timing and placement","https://www.pivotalweather.com/model.php?m=hrrr","Pivotal"],
+["RRFS","Second opinion, replaced the NAM","https://www.pivotalweather.com/model.php?m=rrfs","Pivotal"]]},
+{id:"soundings",n:"Soundings",t:"12z and 18z",c:"",why:"Will the cap break? Is the wind profile tornadic?",L:[
+["SPC observed soundings","Morning balloons","https://www.spc.noaa.gov/exper/soundings/","SPC"]]},
+{id:"satellite-surface",n:"Satellite and surface",t:"Late morning on",c:"",why:"Where are the boundaries? Where is cumulus building?",L:[
+["SPC mesoanalysis","CAPE, shear, dewpoints, winds","https://www.spc.noaa.gov/exper/mesoanalysis/","SPC"],
+["WPC surface analysis","Fronts and drylines","https://www.wpc.ncep.noaa.gov/html/sfc-zoom.php","WPC"],
+["COD satellite","Visible loops","https://weather.cod.edu/satrad/","COD"]]},
+{id:"nowcast",n:"Nowcast",t:"Initiation on",c:"",why:"Storms are going up.",L:[
+["SPC mesoscale discussions","What SPC is watching","https://www.spc.noaa.gov/products/md/","SPC"],
 ["NWS radar","Reflectivity and velocity","https://radar.weather.gov/","NWS"]]}];
 
 const O=[["Texas",[["Amarillo","AMA"],["Corpus Christi","CRP"],["El Paso","EPZ"],["Fort Worth","FWD"],["Lubbock","LUB"],["Midland","MAF"],["New Braunfels","EWX"],["San Angelo","SJT"]]],
@@ -137,7 +137,7 @@ const A=u=>`href="${u}" target="_blank" rel="noopener"`;
 
 document.getElementById("nav").innerHTML=S.map(s=>`<a href="#${s.id}">${s.n}</a>`).join("");
 
-const offices=`<details><summary>NWS office discussions and hazard outlooks, by state</summary><div class="offices">${
+const offices=`<details><summary>Local NWS discussions</summary><div class="offices">${
 O.map(([st,list])=>`<div><h3>${st}</h3>${list.map(([nm,c])=>`<div class="office"><span>${nm}</span><span><a ${A(P(c,"AFD"))}>Discussion</a><a ${A(P(c,"HWO"))}>Outlook</a></span></div>`).join("")}</div>`).join("")
 }</div></details>`;
 
