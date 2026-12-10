@@ -100,48 +100,26 @@ footer a { color: var(--ink); }
 </header>
 <main id="main"></main>
 <footer>
-  <p>Link list seeded from the Tempest Tours forecast center. Links open in a new tab.</p>
+  <p>Links open in a new tab.</p>
   <p><a href="/">David Mahawili</a></p>
 </footer>
 <script>
 {
 const S=[
-{id:"big-picture",n:"Big picture",t:"Day 1 to 8",c:"--s1",why:"Is there a setup at all, and roughly where? Start with SPC, then read the local office discussions for the target area.",L:[
-["SPC convective outlooks","Day 1 to 3 risk areas and tornado probabilities","https://www.spc.noaa.gov/products/outlook/","SPC"],
-["SPC day 4 to 8 outlook","Early signal for the coming week","https://www.spc.noaa.gov/products/exper/day4-8/","SPC"],
-["CSU severe forecasts","Machine learning severe probabilities, days 1 to 8","https://schumacher.atmos.colostate.edu/hilla/csu_mlp/index.php","Colorado State"],
-["NWS office map","Find the office covering your target","https://www.weather.gov/srh/nwsoffices","NWS"]]},
-{id:"models",n:"Models",t:"Morning to midday",c:"--s2",why:"HRRR for timing and storm placement, RRFS as the second high resolution opinion, REFS to see how much the members agree. The NAM and NAM 3 km nest were retired on Nov 3, 2026; RRFS replaced them.",L:[
-["HRRR","Pivotal Weather","https://www.pivotalweather.com/model.php?m=hrrr",""],
-["HRRR","Tropical Tidbits","https://www.tropicaltidbits.com/analysis/models/?model=hrrr",""],
-["RRFS","Pivotal Weather","https://www.pivotalweather.com/model.php?m=rrfs","Replaces NAM"],
-["RRFS","Tropical Tidbits","https://www.tropicaltidbits.com/analysis/models/?model=rrfs","Replaces NAM"],
-["College of DuPage models","HRRR, RRFS and more in one viewer","https://weather.cod.edu/forecast/","COD"],
-["SPC REFS ensemble","RRFS ensemble plus HRRR members, replaces HREF","https://www.spc.noaa.gov/exper/refs/viewer/","SPC"],
-["Texas Tech WRF","Real-time convection-allowing run","http://www.atmo.ttu.edu/bancell/real_time_WRF/ttuwrfhome.php","Texas Tech"]]},
-{id:"soundings",n:"Soundings",t:"Morning and 18z",c:"--s3",why:"Will the cap break, and is the wind profile tornadic? Check the 12z balloons, then model soundings at your target for the afternoon.",L:[
-["SPC observed soundings","Today's balloon launches, analysed","https://www.spc.noaa.gov/exper/soundings/","Observed"],
-["University of Wyoming","Sounding archive and current data","https://weather.uwyo.edu/upperair/sounding.shtml","Observed"],
-["Model soundings, Pivotal","Open a HRRR or RRFS map and click your target","https://www.pivotalweather.com/model.php?m=hrrr","Forecast"],
-["Model soundings, COD","Forecast soundings from the COD model viewer","https://weather.cod.edu/forecast/","Forecast"]]},
-{id:"satellite-surface",n:"Satellite and surface",t:"Late morning on",c:"--s4",why:"Where is the dryline, the warm front, the outflow? Where is the cloud cover clearing and the cumulus building? Temperature and dewpoint spread and wind barbs live here.",L:[
+{id:"big-picture",n:"Big picture",t:"Day 1 to 3",c:"",why:"Is there a setup at all, and roughly where? Read the SPC outlook, then the local office discussion for your target to see how the forecasters are reasoning.",L:[
+["SPC convective outlooks","Day 1 to 3 risk areas and tornado probabilities","https://www.spc.noaa.gov/products/outlook/","SPC"]]},
+{id:"models",n:"Models",t:"Morning to midday",c:"",why:"HRRR for timing and storm placement. RRFS as a second opinion; it replaced the NAM, which NWS retired on Nov 3, 2026. Open a map and click your target for a model sounding.",L:[
+["HRRR","Hourly high resolution runs, out to 48 hours","https://www.pivotalweather.com/model.php?m=hrrr","Pivotal"],
+["RRFS","Second high resolution opinion","https://www.pivotalweather.com/model.php?m=rrfs","Pivotal"]]},
+{id:"soundings",n:"Soundings",t:"12z and 18z",c:"",why:"Will the cap break, and is the wind profile tornadic? Check the morning balloons.",L:[
+["SPC observed soundings","Today's balloon launches, analysed","https://www.spc.noaa.gov/exper/soundings/","SPC"]]},
+{id:"satellite-surface",n:"Satellite and surface",t:"Late morning on",c:"",why:"Where are the dryline and the boundaries? Where is the sky clearing and the cumulus building?",L:[
 ["SPC mesoanalysis","Hourly CAPE, shear, dewpoint depression, wind barbs","https://www.spc.noaa.gov/exper/mesoanalysis/","SPC"],
 ["WPC surface analysis","Fronts and drylines, zoomable","https://www.wpc.ncep.noaa.gov/html/sfc-zoom.php","WPC"],
-["COD surface analysis","Station plots and surface maps","https://weather.cod.edu/analysis/","COD"],
-["COD satellite and radar","GOES visible, infrared, water vapour","https://weather.cod.edu/satrad/","COD"],
-["GOES-East visible","NASA loop of cloud cover","https://weather.ndc.nasa.gov/goes/abi/goesEastconusband02.html","NASA"],
-["NOAA STAR GOES-East","Full CONUS imagery and loops","https://www.star.nesdis.noaa.gov/GOES/conus.php?sat=G19","NOAA"],
-["Southern Plains surface plot","Station plot with wind barbs","http://weather.rap.ucar.edu/surface/sfc_aus.gif","NCAR"],
-["Central Plains surface plot","Station plot with wind barbs","http://weather.rap.ucar.edu/surface/sfc_ict.gif","NCAR"],
-["High Plains surface plot","Station plot with wind barbs","http://weather.rap.ucar.edu/surface/sfc_den.gif","NCAR"],
-["Northern Plains surface plot","Station plot with wind barbs","http://weather.rap.ucar.edu/surface/sfc_pir.gif","NCAR"]]},
-{id:"nowcast",n:"Nowcast",t:"Initiation on",c:"--s5",why:"Storms are going up. Watches, mesoscale discussions, radar and warnings.",L:[
+["COD satellite","GOES visible loops","https://weather.cod.edu/satrad/","COD"]]},
+{id:"nowcast",n:"Nowcast",t:"Initiation on",c:"",why:"Storms are going up. What SPC is watching, and what the radar shows.",L:[
 ["SPC mesoscale discussions","Where SPC is watching right now","https://www.spc.noaa.gov/products/md/","SPC"],
-["SPC watches","Tornado and severe thunderstorm watches","https://www.spc.noaa.gov/products/watch/","SPC"],
-["NWS radar","Radar sites, reflectivity and velocity","https://radar.weather.gov/","NWS"],
-["NWS warnings and hazards","Live warning polygons, zoomable","https://www.weather.gov/wrh/hazards","NWS"],
-["Oklahoma Mesonet","Current conditions, dense station network","http://www.mesonet.org/data/public/mesonet/maps/realtime/current.wx.gif","OU"],
-["SPC storm reports, today","Tornado, hail and wind reports","https://www.spc.noaa.gov/climo/reports/today.html","SPC"]]}];
+["NWS radar","Reflectivity and velocity","https://radar.weather.gov/","NWS"]]}];
 
 const O=[["Texas",[["Amarillo","AMA"],["Corpus Christi","CRP"],["El Paso","EPZ"],["Fort Worth","FWD"],["Lubbock","LUB"],["Midland","MAF"],["New Braunfels","EWX"],["San Angelo","SJT"]]],
 ["Oklahoma",[["Norman","OUN"],["Tulsa","TSA"]]],
