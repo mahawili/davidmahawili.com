@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/wx/bar.css">
 <style>
 :root { --ink: #1e2022; --mute: #5d6168; --line: #a9adb3; --sky: #c9ccd2; --salt: #e6e6e3; --faint: #cfd0cf; }
 * { box-sizing: border-box; min-width: 0; }
@@ -25,11 +26,10 @@ a, .link { color: inherit; text-decoration: underline; text-decoration-thickness
 a:hover, .link:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 2px; }
 header {
-  background: linear-gradient(180deg, #c3c6cc 0%, var(--sky) 55%, #d6d7da 100%);
-  border-bottom: 1px solid var(--line); text-align: center; padding: clamp(22px, 4vh, 40px) 24px clamp(14px, 2.5vh, 22px);
+  border-bottom: 1px solid var(--line); text-align: center; padding: clamp(14px, 2.5vh, 22px) 24px clamp(14px, 2.5vh, 22px);
 }
 h1, h2, h3 { font-weight: 300; margin: 0; line-height: 1.15; }
-h1 { font-size: clamp(1.75rem, 1.1rem + 2.6vw, 3rem); letter-spacing: 0.14em; margin-right: -0.14em; }
+h1 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); letter-spacing: 0.14em; margin-right: -0.14em; }
 h2 { font-size: 1.5rem; font-weight: 400; letter-spacing: 0.1em; margin-bottom: 10px; }
 h3 { font-size: 1.05rem; font-weight: 400; letter-spacing: 0.06em; margin: 0 0 4px; }
 .lede { margin: 8px auto 0; color: var(--mute); max-width: 40em; }
@@ -87,6 +87,10 @@ footer p { margin: 4px auto; max-width: 52em; }
 </style>
 </head>
 <body>
+<div class="wxbar">
+  <div class="wxmark"><a href="/wx/">Weather</a></div>
+  <nav class="wxtabs" aria-label="Weather pages"><a class="wxb" href="/wx/">Resources</a><a class="wxb" href="/wx/skewt/" aria-current="page">Skew-T drill</a></nav>
+</div>
 <header>
   <h1>Skew-T primer</h1>
   <p class="lede">How to read a sounding, shown on real Plains balloon launches from spring 2023. Move your pointer or finger over any chart to read off the numbers.</p>
