@@ -61,6 +61,9 @@ svg { display: block; width: 100%; height: auto; }
 .hodo-wrap { margin-top: 14px; display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
 .legend { color: var(--mute); font-size: 0.85rem; font-weight: 300; line-height: 1.5; }
 .q { font-size: 1.15rem; margin: 0 0 12px; }
+.topq { grid-column: 1 / -1; }
+.topq .q { font-size: 1.3rem; margin: 0; }
+.topq .hint { margin: 2px 0 0; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .choice {
   background: none; border: 1px solid var(--line); padding: 8px 14px; min-height: 44px; border-radius: 2px;
@@ -280,7 +283,7 @@ function soundingBlock(c, opts = {}) {
 
 function askPanel(q, choices, hint) {
   return `<div>
-    <p class="q">${q}</p>
+    ${q ? `<p class="q">${q}</p>` : ""}
     <div class="choices" role="group" aria-label="Your call">${choices.map(([v, l]) => `<button class="choice" data-v="${v}" aria-pressed="false">${l}</button>`).join("")}</div>
     <label for="why">Why? Optional, one line for your log.</label>
     <textarea id="why" maxlength="400" placeholder="What in the sounding made the call"></textarea>
@@ -397,9 +400,10 @@ async function drillTwo() {
   const p = pick(PAIRS);
   const flip = Math.random() < 0.5, A = flip ? p.hi : p.lo, B = flip ? p.lo : p.hi;
   const answer = flip ? "A" : "B";
-  drillEl.innerHTML = `<div class="pair" id="plot">${soundingBlock(A, { label: "A" })}${soundingBlock(B, { label: "B" })}</div>` +
-    askPanel(`Same evening, two stations. ${TWO_Q[p.hi.out.cat]}`, [["A", "A"], ["B", "B"]],
-      p.hi.out.cat === "tor" ? "The other one did not." : "The other one did not, and neither had a tornado.");
+  const hint = p.hi.out.cat === "tor" ? "The other one did not." : "The other one did not, and neither had a tornado.";
+  drillEl.innerHTML = `<div class="topq"><p class="q">Same evening, two stations. ${TWO_Q[p.hi.out.cat]}</p><p class="hint">${hint}</p></div>` +
+    `<div class="pair" id="plot">${soundingBlock(A, { label: "A" })}${soundingBlock(B, { label: "B" })}</div>` +
+    askPanel("", [["A", "A"], ["B", "B"]]);
   wireAsk((v, why) => {
     markSeen(p.id);
     const right = v === answer;
