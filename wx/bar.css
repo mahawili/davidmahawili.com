@@ -32,3 +32,5 @@
 .wxsm[aria-current="true"], .wxsm[aria-current="page"], .wxsm[aria-pressed="true"] { background: #1e2022; color: #e6e6e3; border-color: #1e2022; }
 .wxsm:focus-visible { outline: 2px solid #1e2022; outline-offset: 3px; }
 .wxrow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+/* Second row under the main banner buttons: the types inside the current section (e.g. drill types). */
+.wxsub { margin: -6px 0 0; }

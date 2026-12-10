@@ -40,6 +40,7 @@ header {
 h1, h2 { font-weight: 300; margin: 0; line-height: 1.1; }
 h1 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); letter-spacing: 0.14em; margin-right: -0.14em; }
 h2 { font-size: 1.35rem; font-weight: 400; letter-spacing: 0.12em; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .lede { margin: 8px auto 0; max-width: 40em; font-size: 1.08rem; }
 .srcline { margin: 2px auto 0; color: var(--mute); font-size: 0.92rem; }
 #nav { margin-top: clamp(12px, 2.5vh, 18px); }
@@ -106,9 +107,10 @@ footer p { margin: 4px auto; max-width: 52em; }
 <div class="wxbar">
   <div class="wxmark"><a href="/wx/">Weather</a></div>
   <nav class="wxtabs" aria-label="Weather pages"><a class="wxb" href="/wx/">Resources</a><a class="wxb" href="/wx/drills/" aria-current="page">Drills</a><a class="wxb" href="/wx/chase/">Chase Trainer</a></nav>
+  <nav class="wxrow wxsub" aria-label="Drill types"><a class="wxsm" href="/wx/skewt/" aria-current="page">Skew-T</a></nav>
 </div>
 <header>
-  <h1>Skew-T drill</h1>
+  <h1 class="vh">Skew-T drill</h1>
   <p class="lede">Read the sounding, make the call, then see what happened.</p>
   <p class="srcline">Real Plains soundings from spring 2023.</p>
   <nav id="nav" class="wxrow" aria-label="Drills">
