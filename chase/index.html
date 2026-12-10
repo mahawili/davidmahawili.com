@@ -69,8 +69,7 @@ section {
   border-bottom: 1px solid #cfd0cf;
 }
 h2 { font-size: 1.6rem; letter-spacing: 0.12em; }
-.when { color: var(--mute); font-size: 0.95rem; margin-top: 10px; letter-spacing: 0.04em; }
-.why { color: var(--mute); margin: 16px 0 0; }
+.why { color: var(--mute); margin: 12px 0 0; }
 ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px 40px; }
 li a { font-size: 1.05rem; }
 li .src { color: var(--mute); font-size: 0.85rem; letter-spacing: 0.06em; margin-left: 0.5em; }
@@ -141,7 +140,7 @@ const offices=`<details><summary>Local NWS discussions</summary><div class="offi
 O.map(([st,list])=>`<div><h3>${st}</h3>${list.map(([nm,c])=>`<div class="office"><span>${nm}</span><span><a ${A(P(c,"AFD"))}>Discussion</a><a ${A(P(c,"HWO"))}>Outlook</a></span></div>`).join("")}</div>`).join("")
 }</div></details>`;
 
-document.getElementById("main").innerHTML=S.map((s,i)=>`<section id="${s.id}"><div><h2>${s.n}</h2><div class="when">${s.t}</div><p class="why">${s.why}</p></div><ul>${
+document.getElementById("main").innerHTML=S.map((s,i)=>`<section id="${s.id}"><div><h2>${s.n}</h2><p class="why">${s.why}</p></div><ul>${
 s.L.map(([n,d,u,tag])=>`<li><a ${A(u)}>${n}</a><span class="src">${tag}</span><p>${d}</p></li>`).join("")}</ul>${i===0?offices:""}</section>`).join("");
 }
 </script>
