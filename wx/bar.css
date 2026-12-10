@@ -2,17 +2,17 @@
 .wxbar {
   background: linear-gradient(180deg, #c3c6cc 0%, #c9ccd2 55%, #d6d7da 100%);
   border-bottom: 1px solid #a9adb3;
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
-  gap: 10px 28px; padding: 14px 20px;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: clamp(14px, 2.5vh, 22px); padding: clamp(24px, 4.5vh, 42px) 20px clamp(16px, 3vh, 26px);
 }
 .wxmark {
-  margin: 0 -0.14em 0 0; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); font-weight: 300;
+  margin: 0 -0.14em 0 0; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.7rem); font-weight: 300;
   letter-spacing: 0.14em; line-height: 1.1;
 }
 .wxmark a { text-decoration: none; }
-.wxtabs { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.wxtabs { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .wxb {
-  display: inline-flex; align-items: center; min-height: 40px; padding: 6px 16px;
+  display: inline-flex; align-items: center; min-height: 40px; padding: 6px 18px;
   border: 1px solid #a9adb3; border-radius: 2px; text-decoration: none; letter-spacing: 0.04em;
   color: #1e2022; background: rgba(255, 255, 255, 0.18);
 }
