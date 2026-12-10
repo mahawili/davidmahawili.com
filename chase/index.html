@@ -73,7 +73,8 @@ h2 { font-size: 1.6rem; letter-spacing: 0.12em; }
 ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px 40px; }
 li a { font-size: 1.05rem; }
 li .src { color: var(--mute); font-size: 0.85rem; letter-spacing: 0.06em; margin-left: 0.5em; }
-li .alt { font-size: 0.85rem; letter-spacing: 0.06em; margin-left: 0.9em; color: var(--mute); }
+li .name { font-size: 1.05rem; letter-spacing: 0.06em; margin-right: 0.9em; }
+li .pair { font-size: 1.05rem; margin-right: 0.9em; }
 li p { margin: 4px 0 0; color: var(--mute); font-size: 0.95rem; font-weight: 300; }
 
 details { grid-column: 1 / -1; margin-top: 8px; }
@@ -142,7 +143,7 @@ O.map(([st,list])=>`<div><h3>${st}</h3>${list.map(([nm,c])=>`<div class="office"
 }</div></details>`;
 
 document.getElementById("main").innerHTML=S.map((s,i)=>`<section id="${s.id}"><div><h2>${s.n}</h2><p class="why">${s.why}</p></div><ul>${
-s.L.map(([n,d,u,tag,u2,tag2])=>`<li><a ${A(u)}>${n}</a><span class="src">${tag}</span>${u2?`<a class="alt" ${A(u2)}>${tag2}</a>`:""}<p>${d}</p></li>`).join("")}</ul>${i===0?offices:""}</section>`).join("");
+s.L.map(([n,d,u,tag,u2,tag2])=>u2?`<li><span class="name">${n}</span><a class="pair" ${A(u)}>${tag}</a><a class="pair" ${A(u2)}>${tag2}</a><p>${d}</p></li>`:`<li><a ${A(u)}>${n}</a><span class="src">${tag}</span><p>${d}</p></li>`).join("")}</ul>${i===0?offices:""}</section>`).join("");
 }
 </script>
 </body>
