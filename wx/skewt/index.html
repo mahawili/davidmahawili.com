@@ -40,14 +40,15 @@ header {
 h1, h2 { font-weight: 300; margin: 0; line-height: 1.1; }
 h1 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); letter-spacing: 0.14em; margin-right: -0.14em; }
 h2 { font-size: 1.35rem; font-weight: 400; letter-spacing: 0.12em; }
-.lede { margin: 8px auto 0; color: var(--mute); max-width: 40em; }
-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2em 2em; margin-top: clamp(12px, 2.5vh, 20px); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lede { margin: 8px auto 0; max-width: 40em; font-size: 1.08rem; }
+.srcline { margin: 2px auto 0; color: var(--mute); font-size: 0.92rem; }
+#nav { margin-top: clamp(12px, 2.5vh, 18px); }
 button { font: inherit; color: var(--ink); cursor: pointer; }
 .link { background: none; border: 0; padding: 8px 0; min-height: 40px; }
-nav .link[aria-current="true"] { text-decoration-thickness: 2px; }
-.mixline { margin: 2px 0 0; color: var(--mute); font-size: 0.95rem; }
-.mixline .link { color: var(--mute); padding: 4px 0; min-height: 36px; text-decoration-color: transparent; }
-.mixline .link[aria-pressed="true"] { color: var(--ink); text-decoration-color: currentColor; }
+.mixline { margin: 10px 0 0; color: var(--mute); font-size: 0.92rem; }
+.mixline .wxsm { color: var(--mute); }
+.mixline .wxsm[aria-pressed="true"] { color: var(--salt); }
 
 main { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 .drill { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 1fr); gap: 20px 44px; padding: 24px 0 30px; }
@@ -60,6 +61,9 @@ svg { display: block; width: 100%; height: auto; }
 .hodo-wrap { margin-top: 14px; display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
 .legend { color: var(--mute); font-size: 0.85rem; font-weight: 300; line-height: 1.5; }
 .q { font-size: 1.15rem; margin: 0 0 12px; }
+.topq { grid-column: 1 / -1; }
+.topq .q { font-size: 1.3rem; margin: 0; }
+.topq .hint { margin: 2px 0 0; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .choice {
   background: none; border: 1px solid var(--line); padding: 8px 14px; min-height: 44px; border-radius: 2px;
@@ -106,17 +110,20 @@ footer p { margin: 4px auto; max-width: 52em; }
 <div class="wxbar">
   <div class="wxmark"><a href="/wx/">Weather</a></div>
   <nav class="wxtabs" aria-label="Weather pages"><a class="wxb" href="/wx/">Resources</a><a class="wxb" href="/wx/drills/" aria-current="page">Drills</a><a class="wxb" href="/wx/chase/">Chase Trainer</a></nav>
+  <nav class="wxrow wxsub" aria-label="Drill types"><a class="wxsm" href="/wx/skewt/" aria-current="page">Skew-T</a></nav>
 </div>
 <header>
-  <h1>Skew-T drill</h1>
-  <p class="lede">Real Plains soundings from spring 2023. Read the sounding, make the call, then see what happened. New to skew-Ts? Start with the <a href="primer.html">primer</a>.</p>
-  <nav id="nav" aria-label="Drills">
-    <button class="link" data-mode="ttn">Tornado, hail or nothing</button>
-    <button class="link" data-mode="cap">Cap breaks?</button>
-    <button class="link" data-mode="two">Which of two</button>
-    <button class="link" data-mode="log">Log</button>
+  <h1 class="vh">Skew-T drill</h1>
+  <p class="lede">Read the sounding, make the call, then see what happened.</p>
+  <p class="srcline">Real Plains soundings from spring 2023.</p>
+  <nav id="nav" class="wxrow" aria-label="Drills">
+    <button class="wxsm" data-mode="ttn">Tornado, hail or nothing</button>
+    <button class="wxsm" data-mode="cap">Cap breaks?</button>
+    <button class="wxsm" data-mode="two">Which of two</button>
+    <button class="wxsm" data-mode="log">Log</button>
+    <a class="wxsm" href="primer.html">Primer</a>
   </nav>
-  <p class="mixline">Case mix: <button class="link" data-mix="storm">More storm days</button> · <button class="link" data-mix="real">Real-world odds</button></p>
+  <p class="mixline wxrow"><span>Case mix</span><button class="wxsm" data-mix="storm">More storm days</button><button class="wxsm" data-mix="real">Real-world odds</button></p>
 </header>
 <main>
   <section class="drill" id="drill" aria-live="polite">
@@ -276,7 +283,7 @@ function soundingBlock(c, opts = {}) {
 
 function askPanel(q, choices, hint) {
   return `<div>
-    <p class="q">${q}</p>
+    ${q ? `<p class="q">${q}</p>` : ""}
     <div class="choices" role="group" aria-label="Your call">${choices.map(([v, l]) => `<button class="choice" data-v="${v}" aria-pressed="false">${l}</button>`).join("")}</div>
     <label for="why">Why? Optional, one line for your log.</label>
     <textarea id="why" maxlength="400" placeholder="What in the sounding made the call"></textarea>
@@ -393,9 +400,10 @@ async function drillTwo() {
   const p = pick(PAIRS);
   const flip = Math.random() < 0.5, A = flip ? p.hi : p.lo, B = flip ? p.lo : p.hi;
   const answer = flip ? "A" : "B";
-  drillEl.innerHTML = `<div class="pair" id="plot">${soundingBlock(A, { label: "A" })}${soundingBlock(B, { label: "B" })}</div>` +
-    askPanel(`Same evening, two stations. ${TWO_Q[p.hi.out.cat]}`, [["A", "A"], ["B", "B"]],
-      p.hi.out.cat === "tor" ? "The other one did not." : "The other one did not, and neither had a tornado.");
+  const hint = p.hi.out.cat === "tor" ? "The other one did not." : "The other one did not, and neither had a tornado.";
+  drillEl.innerHTML = `<div class="topq"><p class="q">Same evening, two stations. ${TWO_Q[p.hi.out.cat]}</p><p class="hint">${hint}</p></div>` +
+    `<div class="pair" id="plot">${soundingBlock(A, { label: "A" })}${soundingBlock(B, { label: "B" })}</div>` +
+    askPanel("", [["A", "A"], ["B", "B"]]);
   wireAsk((v, why) => {
     markSeen(p.id);
     const right = v === answer;
@@ -459,15 +467,15 @@ async function run(m) {
 }
 async function setMode(m) {
   mode = m;
-  document.querySelectorAll("nav .link").forEach(b => b.setAttribute("aria-current", String(b.dataset.mode === m)));
+  document.querySelectorAll("nav [data-mode]").forEach(b => b.setAttribute("aria-current", String(b.dataset.mode === m)));
   history.replaceState(null, "", "#" + m);
   drillEl.hidden = m === "log"; logEl.hidden = m !== "log";
   if (m === "log") { try { STATIONS = (await load("00")).stations; } catch {} showLog(); }
   else { drillEl.innerHTML = `<p class="hint">Loading soundings…</p>`; run(m); }
 }
-document.querySelectorAll("nav .link").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
-const showMix = () => document.querySelectorAll(".mixline .link").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mix === mixMode())));
-document.querySelectorAll(".mixline .link").forEach(b => b.addEventListener("click", () => {
+document.querySelectorAll("nav [data-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+const showMix = () => document.querySelectorAll(".mixline [data-mix]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mix === mixMode())));
+document.querySelectorAll(".mixline [data-mix]").forEach(b => b.addEventListener("click", () => {
   store.set(MIX_KEY, b.dataset.mix); showMix();
   if (mode !== "log" && mode !== "two" && !$("#check")?.dataset.done) run(mode);
 }));
