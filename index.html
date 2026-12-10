@@ -59,6 +59,9 @@ a {
   padding: 0.5em 0;
 }
 a:hover { text-decoration-thickness: 2px; }
+.chase { display: inline-flex; align-items: center; text-decoration: none; opacity: 0.85; }
+.chase svg { width: 1.5em; height: 1.5em; }
+.chase:hover { opacity: 1; }
 a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 2px; }
 </style>
 </head>
@@ -71,6 +74,7 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-rad
       <a href="mailto:david@davidmahawili.com">david@davidmahawili.com</a>
       <a href="https://www.youtube.com/@david_mahawili" target="_blank" rel="noopener">Watch on YouTube</a>
       <a href="https://www.instagram.com/mahawili/" target="_blank" rel="noopener">Instagram</a>
+      <a class="chase" href="/chase/" aria-label="Storm chasing" title="Storm chasing"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h19M5 8h12.5M9 12h11M7.5 16h7M10 20h2.5"/></svg></a>
     </div>
   </div>
 </main>
