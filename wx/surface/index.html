@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surface analysis drill · David Mahawili</title>
+<meta name="claude:search" content="A practice drill on real 10 am Plains surface maps from spring 2023: tap to mark the dryline, the front and the triple point, then compare with the analysis, the storm reports and a short coach note. Grey and white page with a station-plot weather map, thin widely spaced lettering and small outlined buttons.">
+<meta name="description" content="Mark the dryline, front and triple point on real spring 2023 Plains surface maps.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/wx/bar.css">
+<style>
+:root {
+  --ink: #1e2022; --mute: #5d6168; --line: #a9adb3; --sky: #c9ccd2; --salt: #e6e6e3; --faint: #cfd0cf;
+  --temp: #a8432f; --dew: #2f7a4a; --dry: #8a5a2b; --warm: #b8322a; --cold: #2f5fa8;
+}
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0; background: var(--salt); color: var(--ink);
+  font-family: "Jost", Futura, "Century Gothic", "Avenir Next", sans-serif;
+  font-weight: 400; font-size: 17px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased; overflow-x: clip;
+}
+a, .link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+a:hover, .link:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 2px; }
+header { border-bottom: 1px solid var(--line); text-align: center; padding: clamp(14px, 2.5vh, 22px) 24px; }
+h1, h2 { font-weight: 300; margin: 0; line-height: 1.1; }
+h2 { font-size: 1.35rem; font-weight: 400; letter-spacing: 0.12em; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lede { margin: 8px auto 0; max-width: 40em; font-size: 1.08rem; }
+.srcline { margin: 2px auto 0; color: var(--mute); font-size: 0.92rem; }
+#nav { margin-top: clamp(12px, 2.5vh, 18px); }
+button { font: inherit; color: var(--ink); cursor: pointer; }
+.link { background: none; border: 0; padding: 8px 0; min-height: 40px; }
+.mixline { margin: 10px 0 0; color: var(--mute); font-size: 0.92rem; }
+.mixline .wxsm { color: var(--mute); }
+.mixline .wxsm[aria-pressed="true"] { color: var(--salt); }
+
+main { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.drill { padding: 20px 0 30px; }
+.where { letter-spacing: 0.04em; margin: 0 0 8px; }
+.where span { color: var(--mute); }
+.tools { display: flex; flex-wrap: wrap; }
+.tool { display: flex; gap: 6px; align-items: center; }
+.tool .wxsm.none { color: var(--mute); }
+.tool .wxsm.none[aria-pressed="true"] { color: var(--salt); }
+.swatch { display: inline-block; width: 18px; height: 3px; margin-right: 8px; vertical-align: middle; }
+.stage { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 20px 32px; align-items: start; }
+.mapcol { width: min(calc((100svh - 80px) * 0.786), 760px); }
+.side .q { margin-top: 0; }
+.tools { gap: 8px 14px; align-items: center; margin: 0 0 10px; }
+.mapwrap { position: relative; overflow: auto; border: 1px solid var(--faint); background: #f1f1ef; max-height: calc(100svh - 70px); }
+.mapwrap.zoom svg { width: 200%; }
+svg.map { display: block; width: 100%; height: auto; touch-action: manipulation; cursor: crosshair; }
+svg.map.done { cursor: default; }
+.maprow { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: space-between; margin: 8px 0 0; }
+.legend { color: var(--mute); font-size: 0.85rem; font-weight: 300; line-height: 1.5; margin: 0; }
+.panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px 44px; margin-top: 16px; }
+.q { font-size: 1.15rem; margin: 0 0 8px; }
+label { display: block; color: var(--mute); font-size: 0.95rem; margin-bottom: 4px; }
+textarea {
+  width: 100%; font: inherit; font-weight: 300; color: var(--ink); background: #f1f1ef;
+  border: 1px solid var(--line); border-radius: 2px; padding: 8px 10px; min-height: 64px; resize: vertical;
+}
+.row { display: flex; gap: 24px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.solid { background: var(--ink); color: var(--salt); border: 0; padding: 10px 20px; min-height: 44px; border-radius: 2px; letter-spacing: 0.06em; }
+.solid:disabled { background: var(--line); cursor: default; }
+.hint { color: var(--mute); font-size: 0.9rem; font-weight: 300; }
+.steps { margin: 0; padding-left: 1.2em; font-weight: 300; }
+.reveal { margin-top: 6px; }
+.facts { width: 100%; border-collapse: collapse; font-size: 0.98rem; margin: 4px 0 12px; }
+.facts td { padding: 5px 0; border-bottom: 1px solid var(--faint); font-weight: 300; vertical-align: top; }
+.facts td:first-child { font-weight: 400; width: 8.5em; }
+.note { margin: 10px 0 12px; max-width: 40em; }
+.small { font-size: 0.92rem; font-weight: 300; }
+.log { padding: 24px 0 30px; }
+.log table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin-top: 10px; }
+.log th, .log td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--faint); vertical-align: top; font-weight: 300; }
+.log th { font-weight: 400; color: var(--mute); letter-spacing: 0.04em; }
+.scroll { overflow-x: auto; }
+footer { text-align: center; padding: 18px 24px 28px; color: var(--mute); font-size: 0.92rem; border-top: 1px solid var(--faint); }
+footer p { margin: 4px auto; max-width: 52em; }
+[hidden] { display: none !important; }
+@media (max-width: 900px) { .stage { grid-template-columns: minmax(0, 1fr); } .mapcol { width: 100%; } main { padding: 0 12px; } }
+</style>
+</head>
+<body>
+<div class="wxbar">
+  <div class="wxmark"><a href="/wx/">Weather</a></div>
+  <nav class="wxtabs" aria-label="Weather pages"><a class="wxb" href="/wx/">Resources</a><a class="wxb" href="/wx/drills/" aria-current="page">Drills</a><a class="wxb" href="/wx/chase/">Chase Trainer</a></nav>
+  <nav class="wxrow wxsub" aria-label="Drill types"><a class="wxsm" href="/wx/skewt/">Skew-T</a><a class="wxsm" href="/wx/surface/" aria-current="page">Surface</a></nav>
+</div>
+<header>
+  <h1 class="vh">Surface analysis drill</h1>
+  <p class="lede">Mark the dryline, the warm or stationary front and the triple point on the 10 am map, then see the analysis and what happened.</p>
+  <p class="srcline">Real Plains surface observations from spring 2023.</p>
+  <nav id="nav" class="wxrow" aria-label="Drill">
+    <button class="wxsm" data-mode="map">Surface map</button>
+    <button class="wxsm" data-mode="log">Log</button>
+  </nav>
+  <p class="mixline wxrow"><span>Case mix</span><button class="wxsm" data-mix="storm">More storm days</button><button class="wxsm" data-mix="real">Real-world odds</button></p>
+</header>
+<main>
+  <section class="drill" id="drill" aria-live="polite"><p class="hint">Loading maps…</p></section>
+  <section class="log" id="log" hidden></section>
+</main>
+<footer>
+  <p>Surface observations and WPC fronts from the <a href="https://mesonet.agron.iastate.edu/">Iowa Environmental Mesonet</a>, storm reports from <a href="https://www.spc.noaa.gov/climo/reports/">SPC</a>. The dryline is found from the dewpoints by a fixed rule and checked against WPC's analysis; fronts are WPC's. Your log stays in this browser.</p>
+  <p><a href="/wx/">Weather</a> · <a href="/">David Mahawili</a></p>
+</footer>
+<script>
+"use strict";
+{
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const LOG_KEY = "sfc-log-v1", SEEN_KEY = "sfc-seen-v1", MIX_KEY = "sfc-mix-v1";
+const KM_MI = 0.621371, CLOSE_MI = 50;
+const MIX_W = { tor: 0.4, sev: 0.3, none: 0.3 };
+const FEAT = {
+  dl: { name: "Dryline", lower: "dryline", color: "var(--dry)", kind: "line" },
+  wf: { name: "Warm or stationary front", lower: "warm or stationary front", color: "var(--warm)", kind: "line" },
+  tp: { name: "Triple point", lower: "triple point", color: "var(--ink)", kind: "point" },
+};
+const OUT_LABEL = { tor: "Tornadoes in the Plains", sev: "Hail or wind in the Plains, no tornadoes", none: "Nothing severe in the Plains" };
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+/* ---------- data ---------- */
+let INDEX = null;
+const loadIndex = () => INDEX ? Promise.resolve(INDEX) : fetch("data/2023/index.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => (INDEX = j));
+const loadCase = id => fetch(`data/2023/${id}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+
+const mixMode = () => store.get(MIX_KEY, "storm") === "real" ? "real" : "storm";
+function pickFrom(list) {
+  const seen = new Set(store.get(SEEN_KEY, []));
+  let pool = list.filter(c => !seen.has(c.id));
+  if (!pool.length) { const ids = new Set(list.map(c => c.id)); store.set(SEEN_KEY, [...seen].filter(i => !ids.has(i))); pool = list; }
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function pickCase(cases) {
+  if (mixMode() === "real") return pickFrom(cases);
+  const groups = {};
+  for (const c of cases) (groups[c.cat] ||= []).push(c);
+  const keys = Object.keys(MIX_W).filter(k => groups[k]);
+  let r = Math.random() * keys.reduce((a, k) => a + MIX_W[k], 0);
+  for (const k of keys) { r -= MIX_W[k]; if (r <= 0) return pickFrom(groups[k]); }
+  return pickFrom(groups[keys[keys.length - 1]]);
+}
+
+/* ---------- geometry (km) ---------- */
+function segDist(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
+  const u = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)) : 0;
+  return Math.hypot(p[0] - a[0] - u * dx, p[1] - a[1] - u * dy);
+}
+function lineDist(p, line) { let m = Infinity; for (let i = 1; i < line.length; i++) m = Math.min(m, segDist(p, line[i - 1], line[i])); return line.length === 1 ? Math.hypot(p[0] - line[0][0], p[1] - line[0][1]) : m; }
+function resample(line, step = 10) {
+  const out = [line[0]];
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+    for (let k = 1; k <= n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
+  }
+  return out;
+}
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+/* Miles off for a drawn line: average of (your line to the truth) and (the truth to your line),
+   using the truth segment nearest your line, so a short or long line both count. */
+function lineMiles(user, truthLines) {
+  const u = resample(user);
+  let best = Infinity;
+  for (const t of truthLines) {
+    const ts = resample(t);
+    const d = (mean(u.map(p => lineDist(p, t))) + mean(ts.map(p => lineDist(p, user)))) / 2;
+    best = Math.min(best, d);
+  }
+  return best * KM_MI;
+}
+
+/* ---------- map drawing ---------- */
+let V = null;            // view box in km: x0, y0, x1, y1 (y north)
+const sx = x => x - V[0], sy = y => V[3] - y;
+const path = line => line.map((p, i) => `${i ? "L" : "M"}${sx(p[0]).toFixed(0)},${sy(p[1]).toFixed(0)}`).join("");
+
+function barb(x, y, dir, spd, s) {
+  if (dir == null || spd == null) return "";
+  if (spd < 3) return `<circle cx="${x}" cy="${y}" r="${5.5 * s}" fill="none" stroke="#1e2022" stroke-width="${0.9 * s}"/>`;
+  const a = dir * Math.PI / 180, ux = Math.sin(a), uy = -Math.cos(a);       // toward where the wind comes from
+  const L = 26 * s, ex = x + ux * L, ey = y + uy * L;
+  const px = -uy, py = ux;   // feathers on the clockwise side
+  let d = `M${x + ux * 4 * s},${y + uy * 4 * s}L${ex},${ey}`, pos = 0, k = Math.round(spd / 5) * 5;
+  const step = 4.2 * s, fl = 11 * s;
+  while (k >= 50) { const bx = ex - ux * pos, by = ey - uy * pos; d += `M${bx},${by}L${bx + px * fl - ux * step * 0.5},${by + py * fl - uy * step * 0.5}L${bx - ux * step},${by - uy * step}Z`; pos += step * 1.4; k -= 50; }
+  while (k >= 10) { const bx = ex - ux * pos, by = ey - uy * pos; d += `M${bx},${by}L${bx + px * fl + ux * step * 0.6},${by + py * fl + uy * step * 0.6}`; pos += step; k -= 10; }
+  if (k >= 5) { if (pos === 0) pos = step; const bx = ex - ux * pos, by = ey - uy * pos; d += `M${bx},${by}L${bx + px * fl * 0.55 + ux * step * 0.3},${by + py * fl * 0.55 + uy * step * 0.3}`; }
+  return `<path d="${d}" fill="#1e2022" stroke="#1e2022" stroke-width="${0.9 * s}"/>`;
+}
+
+/* Keep stations at least `gap` km apart, preferring full reports from main airports. */
+function thin(obs, gap) {
+  const order = obs.slice().sort((a, b) => ((b[4] != null) + (b[6] != null) * 2 - (b[7].length > 3)) - ((a[4] != null) + (a[6] != null) * 2 - (a[7].length > 3)) || a[7].localeCompare(b[7]));
+  const kept = [], cell = new Map(), g2 = gap * gap, key = (i, j) => i * 10000 + j;
+  for (const o of order) {
+    const i = Math.floor(o[0] / gap), j = Math.floor(o[1] / gap);
+    let ok = true;
+    for (let di = -1; di <= 1 && ok; di++) for (let dj = -1; dj <= 1 && ok; dj++)
+      for (const q of cell.get(key(i + di, j + dj)) || []) if ((q[0] - o[0]) ** 2 + (q[1] - o[1]) ** 2 < g2) { ok = false; break; }
+    if (!ok) continue;
+    kept.push(o); const k = key(i, j); if (!cell.has(k)) cell.set(k, []); cell.get(k).push(o);
+  }
+  return kept;
+}
+
+function stations(obs, s) {
+  let g = "";
+  const f = 10.5 * s;
+  for (const [x0, y0, t, td, dir, spd, p] of obs) {
+    const x = sx(x0), y = sy(y0);
+    g += `<circle cx="${x}" cy="${y}" r="${2.2 * s}" fill="#1e2022"/>`;
+    g += barb(x, y, dir, spd, s);
+    g += `<text x="${x - 5 * s}" y="${y - 3.5 * s}" text-anchor="end" fill="var(--temp)">${t}</text>`;
+    g += `<text x="${x - 5 * s}" y="${y + f}" text-anchor="end" fill="var(--dew)">${td}</text>`;
+    if (p != null) g += `<text x="${x + 5 * s}" y="${y - 3.5 * s}" fill="#5d6168">${String(p).padStart(3, "0")}</text>`;
+  }
+  return `<g font-size="${f}" font-family="Jost, sans-serif" font-weight="400">${g}</g>`;
+}
+
+/* Front symbols along a km polyline: semicircles (warm), triangles (cold), scallops (dryline). */
+function frontPath(line, type, s, color, width = 2.4) {
+  const pts = resample(line, 4);
+  const sp = 46 * s, sz = 7 * s;
+  let marks = "", acc = 0, n = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i];
+    acc += Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (acc < sp) continue;
+    acc = 0; n++;
+    const x = sx(b[0]), y = sy(b[1]);
+    const dx = sx(b[0]) - sx(a[0]), dy = sy(b[1]) - sy(a[1]), L = Math.hypot(dx, dy) || 1;
+    const tx = dx / L, ty = dy / L, nx = ty, ny = -tx;   // left of travel
+    let kind = type;
+    if (type === "STNRY") kind = n % 2 ? "WARM" : "COLD";
+    const col = type === "STNRY" ? (kind === "WARM" ? "var(--warm)" : "var(--cold)") : color;
+    const side = type === "STNRY" && kind === "COLD" ? -1 : 1;
+    if (kind === "WARM" || kind === "OCFNT") {
+      marks += `<path d="M${x - tx * sz},${y - ty * sz}A${sz},${sz} 0 0 ${side > 0 ? 0 : 1} ${x + tx * sz},${y + ty * sz}Z" fill="${col}"/>`;
+    }
+    if (kind === "COLD" || (kind === "OCFNT" && n % 2)) {
+      marks += `<path d="M${x - tx * sz},${y - ty * sz}L${x + nx * sz * 1.3 * side},${y + ny * sz * 1.3 * side}L${x + tx * sz},${y + ty * sz}Z" fill="${col}"/>`;
+    }
+    if (kind === "DRY") {
+      marks += `<path d="M${x - tx * sz},${y - ty * sz}A${sz},${sz} 0 0 0 ${x + tx * sz},${y + ty * sz}" fill="none" stroke="${col}" stroke-width="${1.6 * s}"/>`;
+    }
+  }
+  const dash = type === "TROF" ? ` stroke-dasharray="${8 * s} ${6 * s}"` : "";
+  const lc = type === "STNRY" ? "#6b5b8a" : color;
+  return `<path d="${path(line)}" fill="none" stroke="${lc}" stroke-width="${width * s}"${dash} stroke-linejoin="round"/>${marks}`;
+}
+
+const WPC_COLOR = { WARM: "var(--warm)", COLD: "var(--cold)", STNRY: "#6b5b8a", OCFNT: "#7b3f8c", TROF: "#8a6a3b", DRYLINE: "var(--dry)" };
+
+function drawMap(c, st, opts = {}) {
+  const wrap = $("#mapwrap");
+  const px = (wrap.querySelector("svg")?.clientWidth || wrap.clientWidth || 900);
+  const s = (V[2] - V[0]) / px;            // km per screen pixel
+  const W = V[2] - V[0], H = V[3] - V[1];
+  let g = "";
+  g += `<rect x="0" y="0" width="${W}" height="${H}" fill="#f1f1ef"/>`;
+  g += INDEX.borders.nation.map(l => `<path d="${path(l)}" fill="none" stroke="#9a9ea4" stroke-width="${1.2 * s}"/>`).join("");
+  g += INDEX.borders.states.map(l => `<path d="${path(l)}" fill="none" stroke="#c2c4c6" stroke-width="${1 * s}"/>`).join("");
+  if (opts.wpc) {
+    for (const [t, l] of c.wpc.fronts) g += `<g opacity="0.55">${frontPath(l, t, s, WPC_COLOR[t], 2)}</g>`;
+    for (const [k, x, y, mb] of c.wpc.hl) g += `<text x="${sx(x)}" y="${sy(y)}" text-anchor="middle" dominant-baseline="middle" font-size="${22 * s}" fill="${k === "H" ? "var(--cold)" : "var(--warm)"}" font-weight="400">${k}</text><text x="${sx(x)}" y="${sy(y) + 17 * s}" text-anchor="middle" font-size="${10 * s}" fill="#5d6168">${mb}</text>`;
+  }
+  g += stations(thin(c.obs, 48 * s), s);
+  if (opts.truth) {
+    const T = c.truth;
+    if (T.wf) g += T.wf.map((l, i) => frontPath(l, (T.wft || [])[i] === "STNRY" ? "STNRY" : "WARM", s, "var(--warm)", 3)).join("");
+    if (T.dl) g += frontPath(T.dl, "DRY", s, "var(--dry)", 3);
+    if (T.tp) g += `<circle cx="${sx(T.tp[0])}" cy="${sy(T.tp[1])}" r="${9 * s}" fill="none" stroke="var(--ink)" stroke-width="${3 * s}"/><circle cx="${sx(T.tp[0])}" cy="${sy(T.tp[1])}" r="${50 / KM_MI}" fill="none" stroke="var(--ink)" stroke-width="${1 * s}" stroke-dasharray="${4 * s} ${4 * s}"/>`;
+  }
+  if (opts.reports) {
+    for (const [k, x0, y0] of c.rp.slice().sort((a, b) => "WHT".indexOf(a[0]) - "WHT".indexOf(b[0]))) {
+      const x = sx(x0), y = sy(y0), r = 4.5 * s;
+      if (k === "T") g += `<path d="M${x},${y + r * 1.2}L${x - r * 1.1},${y - r}L${x + r * 1.1},${y - r}Z" fill="#c0392b" stroke="#1e2022" stroke-width="${0.6 * s}"/>`;
+      else if (k === "H") g += `<circle cx="${x}" cy="${y}" r="${r * 0.75}" fill="#2f7a4a" opacity="0.8"/>`;
+      else g += `<circle cx="${x}" cy="${y}" r="${r * 0.75}" fill="#2f5fa8" opacity="0.7"/>`;
+    }
+  }
+  // the user's marks
+  for (const k of ["dl", "wf"]) {
+    const l = st[k];
+    if (!l.length) continue;
+    const col = FEAT[k].color;
+    if (l.length > 1) g += `<path d="${path(l)}" fill="none" stroke="${col}" stroke-width="${2.6 * s}" stroke-dasharray="${opts.truth ? `${7 * s} ${5 * s}` : "none"}" stroke-linejoin="round"/>`;
+    g += l.map(p => `<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="${4 * s}" fill="${col}"/>`).join("");
+  }
+  if (st.tp.length) {
+    const [x, y] = st.tp[0];
+    g += `<path d="M${sx(x) - 9 * s},${sy(y)}h${18 * s}M${sx(x)},${sy(y) - 9 * s}v${18 * s}" stroke="var(--ink)" stroke-width="${2.4 * s}"/>`;
+  }
+  wrap.innerHTML = `<svg class="map${opts.done ? " done" : ""}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Surface observations at 15Z">${g}</svg>`;
+}
+
+/* ---------- the drill ---------- */
+const drillEl = $("#drill"), logEl = $("#log");
+let mode = "map";
+
+function verdictRow(k, user, truth) {
+  const F = FEAT[k];
+  const has = F.kind === "line" ? (truth && truth.length) : !!truth;
+  if (user === "none") return [F.name, has ? `You said none. There was one.` : "None, and none there. Right."];
+  if (!has) return [F.name, `There wasn't one at 15Z.`];
+  const mi = F.kind === "line" ? lineMiles(user, k === "dl" ? [truth] : truth) : Math.hypot(user[0][0] - truth[0], user[0][1] - truth[1]) * KM_MI;
+  return [F.name, `About ${Math.round(mi)} mi off${mi <= CLOSE_MI ? ". Close." : "."}`, mi];
+}
+
+async function drillMap() {
+  const idx = await loadIndex();
+  V = idx.view;
+  const want = location.hash.slice(1), forced = idx.cases.find(c => c.id === want);
+  if (forced) history.replaceState(null, "", location.pathname + location.search);
+  const meta = forced || pickCase(idx.cases);
+  const c = await loadCase(meta.id);
+  const month = MONTHS[+c.id.slice(4, 6) - 1];
+  const st = { dl: [], wf: [], tp: [], none: { dl: false, wf: false, tp: false } };
+  let tool = "dl", done = false;
+  drillEl.innerHTML = `<div class="stage">
+    <div class="mapcol">
+      <div class="tools" id="tools">${Object.entries(FEAT).map(([k, F]) => `<span class="tool"><button class="wxsm" data-tool="${k}"><span class="swatch" style="background:${F.color}"></span>${F.name}</button><button class="wxsm none" data-none="${k}" aria-pressed="false">None</button></span>`).join("")}
+        <span class="tool"><button class="wxsm" id="undo">Undo point</button><button class="wxsm" id="zoom" aria-pressed="false">Zoom map</button></span></div>
+      <div class="mapwrap" id="mapwrap"></div>
+      <div class="maprow"><p class="legend" id="maplegend">Temperature <span style="color:var(--temp)">red</span>, dewpoint <span style="color:var(--dew)">green</span> (°F), sea-level pressure grey (mb, last 3 digits), wind barbs in knots.</p></div>
+    </div>
+    <div class="side">
+      <p class="where">${month} <span>· 10 am CDT (15Z)</span></p>
+      <p class="q">Where are the dryline, the front and the triple point?</p>
+      <ol class="steps small"><li>Dryline: where dewpoints drop sharply going west, often with a wind shift.</li><li>Front: the warm or stationary front in the Plains, where cooler air with east or northeast winds meets warm, moist air with south winds.</li><li>Triple point: where the dryline runs into the front, usually near the low.</li></ol>
+      <p class="hint">Pick one above the map, then tap the map to place points along it. The triple point takes one tap. Press None if it isn't there. Within ${CLOSE_MI} mi counts as close.</p>
+      <label for="why">Why? Optional, one line for your log.</label>
+      <textarea id="why" maxlength="400" placeholder="What on the map gave it away"></textarea>
+      <div class="row"><button class="solid" id="check" disabled>Check</button><span class="hint" id="todo"></span></div>
+      <div id="reveal"></div>
+    </div></div>`;
+  const redraw = (o = {}) => drawMap(c, st, o);
+  const ready = k => st.none[k] || (FEAT[k].kind === "line" ? st[k].length > 1 : st[k].length === 1);
+  function sync() {
+    drillEl.querySelectorAll("[data-tool]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tool === tool && !done)));
+    drillEl.querySelectorAll("[data-none]").forEach(b => b.setAttribute("aria-pressed", String(st.none[b.dataset.none])));
+    const left = Object.keys(FEAT).filter(k => !ready(k));
+    $("#check").disabled = !!left.length;
+    $("#todo").textContent = left.length ? `Still to mark: ${left.map(k => FEAT[k].lower).join(", ")}.` : "";
+  }
+  redraw(); sync();
+  drillEl.querySelectorAll("[data-tool]").forEach(b => b.addEventListener("click", () => { if (done) return; tool = b.dataset.tool; st.none[tool] = false; sync(); }));
+  drillEl.querySelectorAll("[data-none]").forEach(b => b.addEventListener("click", () => {
+    if (done) return;
+    const k = b.dataset.none; st.none[k] = !st.none[k];
+    if (st.none[k]) st[k] = [];
+    redraw(); sync();
+  }));
+  $("#undo").addEventListener("click", () => { if (done) return; st[tool].pop(); redraw(); sync(); });
+  $("#zoom").addEventListener("click", () => {
+    const z = $("#mapwrap").classList.toggle("zoom"); $("#zoom").setAttribute("aria-pressed", String(z));
+    requestAnimationFrame(() => redraw(done ? { truth: true, wpc: showWpc, reports: true, done: true } : {}));
+  });
+  $("#mapwrap").addEventListener("click", e => {
+    if (done) return;
+    const svg = $("#mapwrap svg"); if (!svg) return;
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const km = [p.x + V[0], V[3] - p.y];
+    st.none[tool] = false;
+    if (FEAT[tool].kind === "point") st[tool] = [km]; else st[tool].push(km);
+    redraw(); sync();
+  });
+  let showWpc = false;
+  $("#check").addEventListener("click", () => {
+    if (done) return;
+    done = true; $("#check").hidden = true; $("#why").readOnly = true; $("#todo").textContent = "";
+    markSeen(c.id);
+    const T = c.truth;
+    const rows = [
+      verdictRow("dl", st.none.dl ? "none" : st.dl, T.dl),
+      verdictRow("wf", st.none.wf ? "none" : st.wf, T.wf),
+      verdictRow("tp", st.none.tp ? "none" : st.tp, T.tp),
+    ];
+    redraw({ truth: true, reports: true, done: true }); sync();
+    const date = new Date(c.id.slice(0, 4) + "-" + c.id.slice(4, 6) + "-" + c.id.slice(6) + "T12:00:00Z");
+    const o = c.out, bits = [];
+    if (o.ntor) bits.push(`${o.ntor} tornado`); if (o.nhail) bits.push(`${o.nhail} hail`); if (o.nwind) bits.push(`${o.nwind} wind`);
+    const wpcImg = `https://www.wpc.ncep.noaa.gov/archives/sfc/${c.id.slice(0, 4)}/namussfc${c.id}15.gif`;
+    $("#maplegend").innerHTML = `<span class="swatch" style="background:var(--dry)"></span>Dryline (scallops) <span class="swatch" style="background:var(--warm);margin-left:10px"></span>Warm or stationary front · ring: triple point, dashed ring ${CLOSE_MI} mi · dashed lines and + are yours · reports to 7 am next day: <span style="color:#c0392b">▼</span> tornado, <span style="color:#2f7a4a">●</span> hail, <span style="color:#2f5fa8">●</span> wind`;
+    drillEl.querySelector(".maprow").insertAdjacentHTML("beforeend", `<button class="wxsm" id="wpc" aria-pressed="false">All WPC fronts</button>`);
+    $("#wpc").addEventListener("click", () => { showWpc = !showWpc; $("#wpc").setAttribute("aria-pressed", String(showWpc)); redraw({ truth: true, wpc: showWpc, reports: true, done: true }); });
+    $("#reveal").innerHTML = `<div class="reveal">
+      <div>
+        <p class="q">${date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}</p>
+        <table class="facts">${rows.map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join("")}
+          <tr><td>What happened</td><td>${OUT_LABEL[o.cat]}${bits.length ? ` (${bits.join(", ")} reports, 10 am to 7 am)` : ""}.</td></tr></table>
+      </div>
+      <div>
+        <p class="note">${esc(c.note)}</p>
+        <p class="small"><a href="${wpcImg}" target="_blank" rel="noopener">WPC's own 15Z map</a> for that morning.</p>
+        <div class="row"><button class="solid" id="next">Next map</button><a href="#log" class="link" id="tolog">Log</a></div>
+      </div></div>`;
+    logRep({ at: new Date().toISOString(), mix: mixMode(), case: c.id, cat: o.cat, why: $("#why").value.trim(),
+      res: Object.fromEntries(rows.map((r, i) => [["dl", "wf", "tp"][i], r[2] != null ? Math.round(r[2]) : r[1].startsWith("None, and") ? "right" : r[1].startsWith("You said") ? "missed" : "extra"])) });
+    $("#next").addEventListener("click", () => run());
+    $("#tolog").addEventListener("click", e => { e.preventDefault(); setMode("log"); });
+    $("#next").focus({ preventScroll: true });
+  });
+  let rt; window.onresize = () => { clearTimeout(rt); rt = setTimeout(() => redraw(done ? { truth: true, wpc: showWpc, reports: true, done: true } : {}), 150); };
+}
+function markSeen(id) { const s = store.get(SEEN_KEY, []); s.push(id); store.set(SEEN_KEY, s); }
+function logRep(e) { const L = store.get(LOG_KEY, []); L.push(e); store.set(LOG_KEY, L); }
+
+/* ---------- log ---------- */
+const resText = v => typeof v === "number" ? `${v} mi${v <= CLOSE_MI ? "" : " ✕"}` : { right: "none ✓", missed: "missed ✕", extra: "marked, none there ✕" }[v] ?? "";
+function showLog() {
+  const L = store.get(LOG_KEY, []);
+  logEl.innerHTML = `<h2>Log</h2>
+    <p class="hint">Every map, newest first. Miles are how far off you were; ✕ is more than ${CLOSE_MI} mi off or a wrong call on whether the feature was there.</p>
+    <div class="row"><button class="link" id="csv">Export CSV</button><button class="link" id="clear">Clear log</button></div>
+    ${L.length ? `<div class="scroll"><table><thead><tr><th>When</th><th>Map</th><th>Dryline</th><th>Front</th><th>Triple point</th><th>Your why</th></tr></thead><tbody>
+    ${L.slice().reverse().map(e => `<tr><td>${new Date(e.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</td><td>${e.case.slice(4, 6)}/${e.case.slice(6)}/${e.case.slice(0, 4)}</td>
+      <td>${resText(e.res.dl)}</td><td>${resText(e.res.wf)}</td><td>${resText(e.res.tp)}</td><td>${esc(e.why)}</td></tr>`).join("")}
+    </tbody></table></div>` : `<p class="hint">No maps yet.</p>`}`;
+  $("#csv").addEventListener("click", () => {
+    const q = s => `"${String(s).replace(/"/g, '""')}"`;
+    const rows = [["when", "map", "mix", "outcome", "dryline", "warm_front", "triple_point", "why"]].concat(
+      L.map(e => [e.at, e.case, e.mix, e.cat, e.res.dl, e.res.wf, e.res.tp, e.why]));
+    const blob = new Blob([rows.map(r => r.map(q).join(",")).join("\n")], { type: "text/csv" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "surface-log.csv"; a.click();
+  });
+  const clr = $("#clear");
+  clr.addEventListener("click", () => {
+    if (clr.dataset.armed) { store.set(LOG_KEY, []); store.set(SEEN_KEY, []); showLog(); }
+    else { clr.dataset.armed = "1"; clr.textContent = "Tap again to clear every map"; }
+  });
+}
+
+/* ---------- modes ---------- */
+async function run() {
+  try { await drillMap(); }
+  catch (e) { drillEl.innerHTML = `<p class="hint">Couldn't load the maps (${esc(e.message)}). Reload to try again.</p>`; }
+}
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll("#nav [data-mode]").forEach(b => b.setAttribute("aria-current", String(b.dataset.mode === m)));
+  drillEl.hidden = m === "log"; logEl.hidden = m !== "log";
+  if (m === "log") showLog(); else run();
+}
+document.querySelectorAll("#nav [data-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+const showMix = () => document.querySelectorAll(".mixline [data-mix]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mix === mixMode())));
+document.querySelectorAll(".mixline [data-mix]").forEach(b => b.addEventListener("click", () => { store.set(MIX_KEY, b.dataset.mix); showMix(); if (mode !== "log") run(); }));
+showMix();
+setMode("map");
+}
+</script>
+</body>
+</html>
