@@ -105,7 +105,7 @@ footer p { margin: 4px auto; max-width: 52em; }
 <script>
 "use strict";
 {
-const { skewT, hodograph, readout, parcelAreas, parcelStart, envT, heightAt } = window.SkewT;
+const { barb, skewT, hodograph, readout, parcelAreas, parcelStart, envT, heightAt } = window.SkewT;
 const $ = (s, el = document) => el.querySelector(s);
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const F = c => Math.round(c * 9 / 5 + 32);
@@ -143,6 +143,30 @@ function features(c) {
     if (d > best) { best = d; inv = lv[i]; }
   }
   return { sfc, mid, trop, inv };
+}
+
+
+/* small key: one barb with an arrow for where the air goes, then a speed scale */
+function barbKey() {
+  const X = 84, Y = 66, dir = 225, Z = 2;                // a southwest wind, drawn at double size
+  const a = dir * Math.PI / 180, ux = Math.sin(a), uy = -Math.cos(a);
+  const ox = uy * 22, oy = -ux * 22;                      // arrow sits beside the staff, away from the feathers
+  const ax0 = X + ux * 22 + ox, ay0 = Y + uy * 22 + oy, ax1 = X - ux * 44 + ox, ay1 = Y - uy * 44 + oy;
+  const hx = -ux, hy = -uy, px = -hy, py = hx;
+  const head = `${ax1},${ay1} ${ax1 - hx * 10 + px * 5},${ay1 - hy * 10 + py * 5} ${ax1 - hx * 10 - px * 5},${ay1 - hy * 10 - py * 5}`;
+  let g = `<line x1="${ax0}" y1="${ay0}" x2="${ax1 - hx * 9}" y2="${ay1 - hy * 9}" stroke="#5d6168" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <polygon points="${head}" fill="#5d6168"/>
+    <g transform="translate(${X} ${Y}) scale(${Z})" stroke="#1e2022" stroke-width="1" color="#1e2022">${barb(0, 0, dir, 35)}</g>
+    <circle cx="${X}" cy="${Y}" r="3" fill="#1e2022"/>
+    <text x="4" y="118" font-size="11" fill="#1e2022">From the SW at 35 kt</text>
+    <text x="${ax1 + 8}" y="${ay1 + 4}" font-size="11" fill="#5d6168">air moves NE</text>
+    <text x="4" y="12" font-size="11" fill="#5d6168">N ↑</text>`;
+  const S = [[5, "5"], [10, "10"], [25, "25"], [50, "50"], [65, "65 kt"]];
+  S.forEach(([v, l], i) => {
+    const x = 206 + i * 30;
+    g += `<g stroke="#1e2022" stroke-width="1.5" color="#1e2022">${barb(x, 96, 0, v)}</g><text x="${x}" y="114" text-anchor="middle" font-size="10" fill="#5d6168">${l}</text>`;
+  });
+  return `<svg viewBox="0 0 360 124" role="img" aria-label="Wind barb key: a southwest wind of 35 knots with an arrow showing the air moving northeast, and barbs for 5 to 65 knots" style="max-width:360px;margin:4px 0 12px">${g}</svg>`;
 }
 
 const SECTIONS = {
@@ -253,6 +277,8 @@ wind(D) {
   return {
     html: `<div class="text"><h2>Wind</h2>
       <p>The barbs show how the wind changes as you go up. For tornadoes you want two things: <b>speed shear</b>, wind getting much stronger with height, and <b>turning</b>, wind veering from southeast near the ground to west aloft.</p>
+      <p>Reading a barb: the staff points to where the wind comes <i>from</i>, and the air moves the other way. A short feather is 5 kt, a long one 10 kt and a flag 50 kt. Add them up.</p>
+      ${barbKey()}
       <p>A hodograph plots the same winds as dots joined from the ground up, measured from the centre. A <b>long</b> line means strong shear, which organizes storms into supercells. A line that <b>curves clockwise</b> near the ground means spin the storm can tilt into its updraft. That spin is helicity. The shaded wedge between the lowest kilometre of the line and the storm's motion (RM) shows it.</p>
       <p>On the left is the tornado evening. On the right is Norman on May 9, with ${fmt(w.ix.mlcape)} J/kg of MLCAPE but only ${w.ix.shear6} kt of shear: the wind barely changed between the ground and 6 km. Without shear, storms can't organize, and nothing severe was reported within 100 miles.</p></div>
       <div class="pair">${card(c)}${card(w)}</div>`,

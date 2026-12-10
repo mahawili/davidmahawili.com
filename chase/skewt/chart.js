@@ -264,5 +264,5 @@ function readout(svgEl, c, out) {
   svgEl.addEventListener("pointerleave", leave);
 }
 
-return { skewT, hodograph, readout, parcelAreas, parcelStart, parcelTrace, envT, heightAt, SK };
+return { barb, skewT, hodograph, readout, parcelAreas, parcelStart, parcelTrace, envT, heightAt, SK };
 })();
