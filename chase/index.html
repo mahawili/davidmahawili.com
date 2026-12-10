@@ -46,7 +46,7 @@ header {
   background: linear-gradient(180deg, #c3c6cc 0%, var(--sky) 55%, #d6d7da 100%);
   border-bottom: 1px solid var(--line);   /* the horizon */
   text-align: center;
-  padding: clamp(40px, 10vh, 104px) 24px clamp(36px, 8vh, 80px);
+  padding: clamp(24px, 5vh, 48px) 24px clamp(18px, 3vh, 28px);
 }
 h1, h2 { font-weight: 300; margin: 0; line-height: 1.1; }
 h1 {
@@ -54,43 +54,45 @@ h1 {
   letter-spacing: 0.14em;
   margin-right: -0.14em;
 }
-.lede { margin: 18px auto 0; color: var(--mute); max-width: 36em; }
+.lede { margin: 10px auto 0; color: var(--mute); max-width: 36em; }
 nav {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4em 2em;
-  margin-top: clamp(28px, 6vh, 56px);
+  margin-top: clamp(14px, 3vh, 24px);
   font-size: clamp(1rem, 0.93rem + 0.3vw, 1.15rem);
 }
 nav a { padding: 0.5em 0; }
 
 main { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 section {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px 64px;
-  padding: clamp(40px, 7vh, 72px) 0;
+  display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 14px 48px;
+  padding: clamp(22px, 4vh, 36px) 0;
   border-bottom: 1px solid #cfd0cf;
 }
-h2 { font-size: 1.6rem; letter-spacing: 0.12em; }
-.why { color: var(--mute); margin: 12px 0 0; }
-ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px 40px; }
+h2 { font-size: 1.4rem; letter-spacing: 0.12em; }
+.why { color: var(--mute); margin: 6px 0 0; }
+ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px 40px; }
 li a { font-size: 1.05rem; }
 li .src { color: var(--mute); font-size: 0.85rem; letter-spacing: 0.06em; margin-left: 0.5em; }
 li .name { font-size: 1.05rem; letter-spacing: 0.06em; margin-right: 0.9em; }
 li .pair { font-size: 1.05rem; margin-right: 0.9em; }
-li p { margin: 4px 0 0; color: var(--mute); font-size: 0.95rem; font-weight: 300; }
+li p { margin: 2px 0 0; color: var(--mute); font-size: 0.95rem; font-weight: 300; }
 
-.otlk { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.otlk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .otlk a { text-decoration: none; display: block; }
 .otlk img { display: block; width: 100%; height: auto; background: #d9dad8; border: 1px solid #cfd0cf; }
 .otlk span { display: inline-block; margin-top: 8px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
 .otlk a:hover span { text-decoration-thickness: 2px; }
-details { grid-column: 1 / -1; margin-top: 8px; }
-summary { cursor: pointer; padding: 10px 0; min-height: 44px; letter-spacing: 0.04em; }
-.offices { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 28px 40px; margin-top: 20px; }
+details { margin-top: 10px; }
+section > .offices { grid-column: 1 / -1; margin-top: 0; }
+section:not(:has(details[open])) > .offices { display: none; }
+summary { cursor: pointer; padding: 6px 0; min-height: 44px; letter-spacing: 0.04em; }
+.offices { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px 40px; margin-top: 8px; }
 .offices h3 { font-weight: 400; font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); margin: 0 0 8px; }
-.office { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-weight: 300; }
+.office { display: flex; justify-content: space-between; gap: 12px; padding: 1px 0; font-weight: 300; }
 .office span:last-child { white-space: nowrap; }
 .office a { margin-left: 0.9em; }
 
-footer { text-align: center; padding: 56px 24px 64px; color: var(--mute); font-size: 0.95rem; }
+footer { text-align: center; padding: 24px 24px 32px; color: var(--mute); font-size: 0.95rem; }
 footer a { color: var(--ink); }
 
 @media (max-width: 760px) {
@@ -107,8 +109,7 @@ footer a { color: var(--ink); }
 </header>
 <main id="main"></main>
 <footer>
-  <p>Links open in a new tab.</p>
-  <p><a href="/">David Mahawili</a></p>
+  <p>Links open in a new tab. <a href="/">David Mahawili</a></p>
 </footer>
 <script>
 {
@@ -145,12 +146,13 @@ const v=new Date().toISOString().slice(0,13);
 const figs=F=>`<div class="otlk">${F.map(d=>`<a ${A(`https://www.spc.noaa.gov/products/outlook/day${d}otlk.html`)}><img src="https://www.spc.noaa.gov/products/outlook/day${d}otlk.png?v=${v}" alt="SPC day ${d} convective outlook map" loading="lazy" width="1630" height="1110"><span>Day ${d}</span></a>`).join("")}</div>`;
 document.getElementById("nav").innerHTML=S.map(s=>`<a href="#${s.id}">${s.n}</a>`).join("");
 
-const offices=`<details><summary>Local NWS discussions</summary><div class="offices">${
+const officeList=`<div class="offices">${
 O.map(([st,list])=>`<div><h3>${st}</h3>${list.map(([nm,c])=>`<div class="office"><span>${nm}</span><span><a ${A(P(c,"AFD"))}>Discussion</a><a ${A(P(c,"HWO"))}>Outlook</a></span></div>`).join("")}</div>`).join("")
-}</div></details>`;
+}</div>`;
+const offices=`<details><summary>Local NWS discussions</summary></details>`;
 
-document.getElementById("main").innerHTML=S.map((s,i)=>`<section id="${s.id}"><div><h2>${s.n}</h2><p class="why">${s.why}</p></div>${s.F?figs(s.F):""}${s.L.length?`<ul>${
-s.L.map(([n,d,u,tag,u2,tag2])=>u2?`<li><span class="name">${n}</span><a class="pair" ${A(u)}>${tag}</a><a class="pair" ${A(u2)}>${tag2}</a><p>${d}</p></li>`:`<li><a ${A(u)}>${n}</a><span class="src">${tag}</span><p>${d}</p></li>`).join("")}</ul>`:""}${i===0?offices:""}</section>`).join("");
+document.getElementById("main").innerHTML=S.map((s,i)=>`<section id="${s.id}"><div><h2>${s.n}</h2><p class="why">${s.why}</p>${i===0?offices:""}</div>${s.F?figs(s.F):""}${s.L.length?`<ul>${
+s.L.map(([n,d,u,tag,u2,tag2])=>u2?`<li><span class="name">${n}</span><a class="pair" ${A(u)}>${tag}</a><a class="pair" ${A(u2)}>${tag2}</a><p>${d}</p></li>`:`<li><a ${A(u)}>${n}</a><span class="src">${tag}</span><p>${d}</p></li>`).join("")}</ul>`:""}${i===0?officeList:""}</section>`).join("");
 }
 </script>
 </body>
