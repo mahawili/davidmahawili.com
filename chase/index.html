@@ -1,67 +1,108 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chase day forecast</title>
-<meta name="claude:search" content="A storm chasing forecast dashboard: links to severe weather outlooks, weather models, soundings, satellite, surface maps and radar, grouped in the order a chaser works through a forecast. Five numbered stages run from the big picture to the nowcast, with NWS office discussions by state.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chase · David Mahawili</title>
+<meta name="claude:search" content="A storm chasing forecast dashboard: links to severe weather outlooks, weather models, soundings, satellite, surface maps and radar, grouped in the order a chaser works through a forecast. Quiet grey and white design with thin, widely spaced lettering and plain underlined links.">
+<meta name="description" content="Forecast links, in the order of a chase day.">
 <link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a working tool, calm and dense, like a forecaster's bench sheet.
-   IDEA: the chase day as a timeline, morning outlook to evening radar.
-   PICTURE: a five-stage band across the top, coloured along a radar reflectivity scale.
-   COLOUR and TYPE: deep navy ground both themes; stage colours blue to teal to yellow to orange to red; Red Hat Display + Text.
-   LAYOUT: stage band, then one section per stage with a grid of link cards; offices table last. */
-:root{color-scheme:dark;--bg:#0b1433;--panel:#121d45;--line:#26346b;--ink:#eef1fb;--mute:#a9b3d6;
---s1:#3b4fd8;--s2:#4fc1c6;--s3:#a6d96a;--s4:#f7c948;--s5:#e8452c}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
-a{color:inherit}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
-h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
-h1{font-size:clamp(32px,5vw,48px);font-weight:800}
-.sub{color:var(--mute);margin:10px 0 0;max-width:62ch}
-.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:28px;list-style:none;padding:0}
-.steps a{display:block;text-decoration:none;padding:16px 14px 14px;border-radius:6px;background:var(--panel);border-top:6px solid var(--c);min-height:118px;transition:transform .15s}
-.steps a:hover,.steps a:focus-visible{transform:translateY(-3px);outline:none;background:#18265a}
-.steps b{display:block;font:800 22px/1.1 "Red Hat Display",sans-serif}
-.steps span{display:block;color:var(--mute);font-size:14px;margin-top:6px}
-.steps small{display:block;color:var(--c);font-weight:500;font-size:13px;margin-bottom:6px}
-section{border-top:1px solid var(--line)}
-section h2{font-size:30px;display:flex;align-items:center;gap:12px}
-section h2::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
-.why{color:var(--mute);margin:8px 0 20px;max-width:70ch}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
-.card{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px;min-height:44px}
-.card:hover,.card:focus-visible{border-color:var(--c);outline:none}
-.card b{display:block;font-weight:500}
-.card i{display:block;font-style:normal;color:var(--mute);font-size:14px;margin-top:4px}
-.card em{font-style:normal;font-size:13px;color:var(--c)}
-.note{font-size:14px;color:var(--mute);margin-top:14px}
-details{margin-top:22px}
-summary{cursor:pointer;font-weight:500;padding:10px 0;min-height:44px}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
-th{color:var(--mute);font-weight:500}
-td a{display:inline-block;padding:4px 8px;border:1px solid var(--line);border-radius:4px;text-decoration:none;margin-right:4px}
-td a:hover,td a:focus-visible{border-color:var(--s1);outline:none}
-.scroll{overflow-x:auto}
-footer{color:var(--mute);font-size:14px}
-@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}.steps a{min-height:0;border-top:0;border-left:6px solid var(--c)}}
-@media(prefers-reduced-motion:reduce){.steps a{transition:none}}
+:root {
+  --ink: #1e2022;      /* same as the home page */
+  --mute: #5d6168;
+  --line: #a9adb3;
+  --sky: #c9ccd2;      /* home page sky */
+  --salt: #e6e6e3;     /* the salt flat */
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 24px; }
+body {
+  margin: 0;
+  background: var(--salt);
+  color: var(--ink);
+  font-family: "Jost", Futura, "Century Gothic", "Avenir Next", sans-serif;
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 2px; }
+
+header {
+  background: linear-gradient(180deg, #c3c6cc 0%, var(--sky) 55%, #d6d7da 100%);
+  border-bottom: 1px solid var(--line);   /* the horizon */
+  text-align: center;
+  padding: clamp(40px, 10vh, 104px) 24px clamp(36px, 8vh, 80px);
+}
+h1, h2 { font-weight: 300; margin: 0; line-height: 1.1; }
+h1 {
+  font-size: clamp(1.75rem, 1.1rem + 2.6vw, 3rem);
+  letter-spacing: 0.14em;
+  margin-right: -0.14em;
+}
+.lede { margin: 18px auto 0; color: var(--mute); max-width: 36em; }
+nav {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4em 2em;
+  margin-top: clamp(28px, 6vh, 56px);
+  font-size: clamp(1rem, 0.93rem + 0.3vw, 1.15rem);
+}
+nav a { padding: 0.5em 0; }
+
+main { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+section {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px 64px;
+  padding: clamp(40px, 7vh, 72px) 0;
+  border-bottom: 1px solid #cfd0cf;
+}
+h2 { font-size: 1.6rem; letter-spacing: 0.12em; }
+.when { color: var(--mute); font-size: 0.95rem; margin-top: 10px; letter-spacing: 0.04em; }
+.why { color: var(--mute); margin: 16px 0 0; }
+ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px 40px; }
+li a { font-size: 1.05rem; }
+li .src { color: var(--mute); font-size: 0.85rem; letter-spacing: 0.06em; margin-left: 0.5em; }
+li p { margin: 4px 0 0; color: var(--mute); font-size: 0.95rem; font-weight: 300; }
+
+details { grid-column: 1 / -1; margin-top: 8px; }
+summary { cursor: pointer; padding: 10px 0; min-height: 44px; letter-spacing: 0.04em; }
+.offices { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 28px 40px; margin-top: 20px; }
+.offices h3 { font-weight: 400; font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); margin: 0 0 8px; }
+.office { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-weight: 300; }
+.office span:last-child { white-space: nowrap; }
+.office a { margin-left: 0.9em; }
+
+footer { text-align: center; padding: 56px 24px 64px; color: var(--mute); font-size: 0.95rem; }
+footer a { color: var(--ink); }
+
+@media (max-width: 760px) {
+  section { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
 </style>
 </head>
 <body>
-<header class="band">
-  <h1>Chase day forecast</h1>
-  <p class="sub">Work top to bottom: the setup first, then the models, the soundings, what the sky and surface are doing now, and finally radar.</p>
-  <ol class="steps" id="steps"></ol>
+<header>
+  <h1>Chase</h1>
+  <p class="lede">Forecast links, in the order of a chase day. Start with the big picture and work down to radar.</p>
+  <nav id="nav"></nav>
 </header>
 <main id="main"></main>
-<footer class="band">Link list seeded from the Tempest Tours Tornado Alley Forecast Center. Every link opens in a new tab.</footer>
+<footer>
+  <p>Link list seeded from the Tempest Tours forecast center. Links open in a new tab.</p>
+  <p><a href="/">David Mahawili</a></p>
+</footer>
 <script>
 {
 const S=[
@@ -71,8 +112,8 @@ const S=[
 ["CSU severe forecasts","Machine learning severe probabilities, days 1 to 8","https://schumacher.atmos.colostate.edu/hilla/csu_mlp/index.php","Colorado State"],
 ["NWS office map","Find the office covering your target","https://www.weather.gov/srh/nwsoffices","NWS"]]},
 {id:"models",n:"Models",t:"Morning to midday",c:"--s2",why:"HRRR for timing and storm placement, RRFS as the second high resolution opinion, REFS to see how much the members agree. The NAM and NAM 3 km nest were retired on Nov 3, 2026; RRFS replaced them.",L:[
-["HRRR","Pivotal Weather","https://www.pivotalweather.com/model.php?m=hrrr","Required"],
-["HRRR","Tropical Tidbits","https://www.tropicaltidbits.com/analysis/models/?model=hrrr","Required"],
+["HRRR","Pivotal Weather","https://www.pivotalweather.com/model.php?m=hrrr",""],
+["HRRR","Tropical Tidbits","https://www.tropicaltidbits.com/analysis/models/?model=hrrr",""],
 ["RRFS","Pivotal Weather","https://www.pivotalweather.com/model.php?m=rrfs","Replaces NAM"],
 ["RRFS","Tropical Tidbits","https://www.tropicaltidbits.com/analysis/models/?model=rrfs","Replaces NAM"],
 ["College of DuPage models","HRRR, RRFS and more in one viewer","https://weather.cod.edu/forecast/","COD"],
@@ -116,14 +157,14 @@ const O=[["Texas",[["Amarillo","AMA"],["Corpus Christi","CRP"],["El Paso","EPZ"]
 const P=(c,p)=>`https://forecast.weather.gov/product.php?site=NWS&issuedby=${c}&product=${p}&format=CI&version=1&glossary=1`;
 const A=u=>`href="${u}" target="_blank" rel="noopener"`;
 
-document.getElementById("steps").innerHTML=S.map((s,i)=>`<li><a href="#${s.id}" style="--c:var(${s.c})"><small>${i+1} · ${s.t}</small><b>${s.n}</b><span>${s.L.length} links</span></a></li>`).join("");
+document.getElementById("nav").innerHTML=S.map(s=>`<a href="#${s.id}">${s.n}</a>`).join("");
 
-const offices=`<details><summary>NWS office discussions and hazardous weather outlooks, by state</summary><div class="scroll"><table><thead><tr><th>State</th><th>Office</th><th>Read</th></tr></thead><tbody>${
-O.map(([st,list])=>list.map(([nm,c],j)=>`<tr><td>${j?"":st}</td><td>${nm}</td><td><a ${A(P(c,"AFD"))}>Discussion</a><a ${A(P(c,"HWO"))}>Hazard outlook</a></td></tr>`).join("")).join("")
-}</tbody></table></div></details>`;
+const offices=`<details><summary>NWS office discussions and hazard outlooks, by state</summary><div class="offices">${
+O.map(([st,list])=>`<div><h3>${st}</h3>${list.map(([nm,c])=>`<div class="office"><span>${nm}</span><span><a ${A(P(c,"AFD"))}>Discussion</a><a ${A(P(c,"HWO"))}>Outlook</a></span></div>`).join("")}</div>`).join("")
+}</div></details>`;
 
-document.getElementById("main").innerHTML=S.map((s,i)=>`<section id="${s.id}" style="--c:var(${s.c})"><div class="band"><h2>${s.n}</h2><p class="why">${s.why}</p><div class="grid">${
-s.L.map(([n,d,u,tag])=>`<a class="card" ${A(u)}><em>${tag}</em><b>${n}</b><i>${d}</i></a>`).join("")}</div>${i===0?offices:""}</div></section>`).join("");
+document.getElementById("main").innerHTML=S.map((s,i)=>`<section id="${s.id}"><div><h2>${s.n}</h2><div class="when">${s.t}</div><p class="why">${s.why}</p></div><ul>${
+s.L.map(([n,d,u,tag])=>`<li><a ${A(u)}>${n}</a><span class="src">${tag}</span><p>${d}</p></li>`).join("")}</ul>${i===0?offices:""}</section>`).join("");
 }
 </script>
 </body>
